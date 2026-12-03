@@ -242,6 +242,8 @@ button{touch-action:manipulation}.btn,.adj-btn,.bulk-inv-btn,.rab{min-height:44p
 header{flex-wrap:wrap;gap:12px}.header-badges{flex-wrap:wrap}.main>.left{min-width:0}#guide-next{width:100%;min-height:60px}#guide{scroll-margin-top:180px}#admin-view.simple .bulk-inv-btn{cursor:default}#admin-view.simple .manual-apply{display:none!important}#admin-view.simple .right{position:sticky;top:140px;align-self:start}#admin-view.simple .bulk-table{font-size:16px}#vote-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}.vote-row strong{margin-right:12px}@media(max-width:850px){.main{grid-template-columns:1fr}header{position:static}.header-badges{gap:8px}.btn-broadcast{padding:12px}#admin-view.simple .right{position:static;grid-row:1}#student-clock{font-size:32px}.room-toolbar{padding:12px}#guide{padding:18px}.guide-tools button{flex:1;min-width:130px}}@media(max-width:500px){#vote-summary{grid-template-columns:1fr}}
 
 #force-close-btn{width:100%;margin-top:12px;border:2px solid var(--red)}.role-mode-note{font-size:14px;line-height:1.7;color:var(--dim);margin:14px 0 0}.student-quick-rule{font-size:16px;line-height:1.8;border-left:3px solid var(--gold);padding:12px 16px;margin-bottom:16px;background:var(--dark2)}#student-rules-dialog{width:min(850px,calc(100vw - 24px));max-height:92vh;margin:auto;padding:0;border:1px solid var(--gold);border-radius:14px;background:var(--dark2);color:var(--text);font:16px/1.9 system-ui,'Yu Gothic',sans-serif;overflow:auto}#student-rules-dialog::backdrop{background:rgba(0,0,0,.78)}.rules-header{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 20px;background:var(--dark3);border-bottom:1px solid var(--border)}.rules-header h2{font-size:22px;margin:0}.rules-header button{font-size:16px;min-height:44px;padding:8px 16px}.rules-body{padding:20px 24px}.rules-body section{margin-bottom:24px}.rules-body h3{font-size:19px;color:var(--gold);margin:0 0 10px}.rules-body p,.rules-body li{margin:8px 0}.rules-body ol,.rules-body ul{padding-left:24px}.rules-table-wrap{overflow-x:auto}.rules-table{width:100%;border-collapse:collapse;font-size:16px;white-space:nowrap}.rules-table th,.rules-table td{border:1px solid var(--border);padding:12px;text-align:left}.rules-table th{background:var(--dark3)}.rules-tip{border-left:3px solid var(--gold);background:var(--dark3);padding:12px 16px}.rules-clock{font-size:17px;color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}.rules-table .banned-row{opacity:.65}@media(max-width:600px){.rules-header{padding:12px}.rules-header h2{font-size:19px}.rules-body{padding:16px}.rules-table th,.rules-table td{padding:10px 8px}.rules-table{font-size:15px}}
+
+.relief-box{padding:16px;margin:16px 0;border:1px solid var(--purple);border-radius:10px;background:var(--dark3);font-size:16px;line-height:1.8}.relief-box h3{font-size:19px;color:var(--gold);margin-bottom:8px}.relief-box p{margin:8px 0}.relief-box button{font-size:16px!important;min-height:48px;padding:12px 16px}#admin-relief-teams{display:flex;flex-wrap:wrap;gap:8px}#admin-relief-teams span{padding:6px 10px;border:1px solid var(--border);border-radius:6px}.relief-box button:disabled{opacity:.5;cursor:not-allowed}
 </style>
 </head>
 <body><div id="room-lobby" class="room-overlay">
@@ -264,7 +266,7 @@ header{flex-wrap:wrap;gap:12px}.header-badges{flex-wrap:wrap}.main>.left{min-wid
 
 
 <!-- ===================== TEAM INPUT VIEW ===================== -->
-<div id="team-view" style="display:none"><div id="student-clock" role="timer">投票開始前</div><div class="room-toolbar"><span id="member-label"></span><button type="button" class="btn btn-outline" onclick="openStudentRules()">ルールを見る</button><button class="btn btn-outline" onclick="showTeamPicker()">チーム変更</button><button class="btn btn-outline" onclick="leaveRoom()">退出</button></div><div id="captain-notice"></div><p class="student-quick-rule">班の中でも、他の班とも声掛け・相談・交渉OK。各自が自分の班に1票。選んだら「投票する」を押そう。<br>最多票で班の行動が決まる。同数はランダム、0票は行動なし。</p><section id="room-news" hidden></section><section id="room-results" hidden></section>
+<div id="team-view" style="display:none"><div id="student-clock" role="timer">投票開始前</div><div class="room-toolbar"><span id="member-label"></span><button type="button" class="btn btn-outline" onclick="openStudentRules()">ルールを見る</button><button class="btn btn-outline" onclick="showTeamPicker()">チーム変更</button><button class="btn btn-outline" onclick="leaveRoom()">退出</button></div><div id="captain-notice"></div><p class="student-quick-rule">班の中でも、他の班とも声掛け・相談・交渉OK。各自が自分の班に1票。選んだら「投票する」を押そう。<br>最多票で班の行動が決まる。同数はランダム、0票は行動なし。</p><section id="student-relief" class="relief-box"><button type="button" class="btn btn-outline" id="request-relief-btn" onclick="requestEmergencyRelief()">🏦 緊急緩和を依頼する</button><p id="request-relief-status" role="status">先生に緊急緩和を依頼できます。発動するかは先生が判断します。</p></section><section id="room-news" hidden></section><section id="room-results" hidden></section>
   <div class="team-header">
     <div class="team-header-name" id="tv-team-name">チーム 1</div>
     <div class="team-header-status" id="tv-round-info">ROUND 1 / 6</div>
@@ -306,8 +308,8 @@ header{flex-wrap:wrap;gap:12px}.header-badges{flex-wrap:wrap}.main>.left{min-wid
   <section><h3>1ラウンドの流れ</h3><ol><li><strong>班内でも、他の班とも声掛け・相談・交渉OK。</strong>話を聞いて、自分がよいと思う投資先を選ぶ。</li><li><strong>各自が「投票する」を押す。</strong>選択するだけでは投票されません。</li><li><strong>締切で集計。</strong>班で最も票が多い投資先に、班全体が投資します。</li><li>先生が結果を適用すると資産・トークンが変化。バブルが発生していれば、崩壊するかを抽選します。</li><li>結果を確認して、次のラウンドへ。</li></ol><p class="rules-tip">画面上部が締切までの残り時間です。<strong>先生が途中で締め切る場合もあります。</strong>ルールを読んでいる間も時間は進みます。</p></section>
   <section><h3>選べる4つの投資</h3><p>下の表は<strong>現在の規制を反映した効果</strong>です。班の行動1回あたりの変化で、人数分の利益が付くわけではありません。</p><div class="rules-table-wrap"><table class="rules-table"><thead><tr><th scope="col">投資先</th><th scope="col">資産</th><th scope="col">バブル指数</th><th scope="col">トークン</th></tr></thead><tbody id="rules-investments"></tbody></table></div><p id="rules-regulations"></p><p>実物投資は小さく安定。株式・レバレッジは利益とリスクが大きめ。「空売り・現金」は5Pを使って、指数とトークンを減らします。</p></section>
   <section><h3>多数決と時間切れ</h3><ul><li>投票中も他の班と相談・交渉できます。話し合ったうえで、各自が自分の班の行動に投票します。</li><li><strong>1人1票。</strong>締切までは選び直して投票できます。最後に受け付けられた1票が有効です。</li><li>締切までに届いた票で、班の<strong>最多票</strong>を採用します。全員の投票が揃っていなくても決定します。</li><li>最多票が同数なら、<strong>同数の候補の中からランダム</strong>で決めます。</li><li>班に<strong>1票もなければ、そのターンは行動なし</strong>。投資による資産・トークン・指数は変化しません。「空売り・現金」とは別です。</li><li>締切後は投票できません。通信が切れた場合は、接続が戻ってから締切前に投票してください。</li><li>投票中は班を変更できません。</li></ul></section>
-  <section><h3>バブルとトークン</h3><p>全班の投資が市場のバブル指数に影響します。締切後は配信画面で各班の投資先と、市場全体への影響を確認できます。指数が30以下なら崩壊せず、30を超えると抽選で崩壊する可能性が生まれます。指数が高いほど崩壊しやすくなります。</p><p><strong>トークンは各ラウンドで蓄積する「将来の損失リスク」</strong>です。崩壊すると、トークン1枚につき、その時点の資産の10%を失います。0枚以下なら損失はなく、100%を超える損失になる場合も崩壊後の資産は0Pまでです。</p><p class="rules-tip"><strong>例：</strong>資産150P・トークン3枚で崩壊した場合、150×30%＝45Pを失い、105Pになります。損失の小数点以下は切り捨てます。</p><p>崩壊してもトークンは残ります。<strong>そのターンが行動なしでも、持っているトークンによる崩壊の損失は受けます。</strong>マイナスのトークンで崩壊時に利益が出ることはありません。</p></section>
-  <section><h3>先生のニュース・政策</h3><p>先生がニュース、金利操作、投資規制などを発表する場合があります。ニュースを手掛かりに班で相談し、画面に出る最新の規制と効果を確認してください。先生が追加操作を使わない場合も、通常どおり遊べます。</p></section>
+  <section><h3>バブルとトークン</h3><p>全班の投資が市場のバブル指数に影響します。締切後は配信画面で各班の投資先・資産・トークンを確認できます。指数が30以下なら崩壊せず、30を超えると抽選で崩壊する可能性が生まれます。指数が高いほど崩壊しやすくなります。</p><p><strong>トークンは各ラウンドで蓄積する「将来の損失リスク」</strong>です。崩壊すると、トークン1枚につき、その時点の資産の10%を失います。0枚以下なら損失はなく、100%を超える損失になる場合も崩壊後の資産は0Pまでです。</p><p class="rules-tip"><strong>例：</strong>資産150P・トークン3枚で崩壊した場合、150×30%＝45Pを失い、105Pになります。損失の小数点以下は切り捨てます。</p><p>崩壊してもトークンは残ります。<strong>そのターンが行動なしでも、持っているトークンによる崩壊の損失は受けます。</strong>マイナスのトークンで崩壊時に利益が出ることはありません。</p></section>
+  <section><h3>緊急緩和を依頼したいとき</h3><p>生徒画面の「緊急緩和を依頼する」で先生に要望を送れます。<strong>各自1ラウンドに1回</strong>依頼できます。<strong>依頼だけでは発動せず、先生が判断</strong>します。緊急緩和を発動できるのはゲーム中に1回だけです。</p><p>投影画面では各班の投資・資産・トークンを確認できます。市場の内部の数値は公開しません。</p></section><section><h3>先生のニュース・政策</h3><p>先生がニュース、金利操作、投資規制などを発表する場合があります。ニュースを手掛かりに班で相談し、画面に出る最新の規制と効果を確認してください。先生が追加操作を使わない場合も、通常どおり遊べます。</p></section>
   <p>迷ったら「今どれくらいもうかるか」と「崩壊したらいくら失うか」の両方を考えよう。ルールはこのボタンからいつでも読み直せます。</p>
  </div>
 </dialog>
@@ -329,7 +331,7 @@ header{flex-wrap:wrap;gap:12px}.header-badges{flex-wrap:wrap}.main>.left{min-wid
 </header>
 
 <div class="main">
-<div class="left"><section class="card" id="guide"><h2 id="guide-title">参加者を待っています</h2><div id="guide-clock" role="timer">3:00</div><p id="guide-help"></p><button class="btn btn-gold" id="guide-next" onclick="guideNext()">投票を開始する</button><button type="button" id="force-close-btn" class="btn btn-red" hidden onclick="forceCloseVoting()">今すぐ締め切る</button><p class="role-mode-note">追加ロール（中央銀行・規制・ニュース）：先生が手動で操作／任意</p><div class="guide-tools"><button class="btn btn-outline" onclick="openBroadcast()">投影画面</button><button class="btn btn-outline" onclick="openDemo()">生徒デモを追加</button><button class="btn btn-outline" onclick="toggleAdvanced(this)">詳細操作を表示</button></div><div id="vote-summary"></div></section><div class="card"><div class="ct">ルーム参加者</div><h2 id="admin-room-name"></h2><p id="admin-member-count"></p><div id="admin-members"></div></div>
+<div class="left"><section class="card" id="guide"><h2 id="guide-title">参加者を待っています</h2><div id="guide-clock" role="timer">3:00</div><p id="guide-help"></p><button class="btn btn-gold" id="guide-next" onclick="guideNext()">投票を開始する</button><button type="button" id="force-close-btn" class="btn btn-red" hidden onclick="forceCloseVoting()">今すぐ締め切る</button><p class="role-mode-note">追加ロール（中央銀行・規制・ニュース）：先生が手動で操作／任意</p><div class="guide-tools"><button class="btn btn-outline" onclick="openBroadcast()">投影画面</button><button class="btn btn-outline" onclick="openDemo()">生徒デモを追加</button><button class="btn btn-outline" onclick="toggleAdvanced(this)">詳細操作を表示</button></div><section id="admin-relief" class="relief-box"><h3>🏦 緊急緩和の依頼</h3><p id="admin-relief-status" role="status">依頼はまだありません。</p><div id="admin-relief-teams"></div><button type="button" class="btn btn-green" id="activate-relief-btn" onclick="activateRequestedRelief()">依頼に応えて緊急緩和を発動（ゲーム中1回）</button><p>依頼だけでは発動しません。先生が判断して操作します。</p></section><div id="vote-summary"></div></section><div class="card"><div class="ct">ルーム参加者</div><h2 id="admin-room-name"></h2><p id="admin-member-count"></p><div id="admin-members"></div></div>
 
   <!-- Phase -->
   <div class="card phase-controls" style="padding:12px 16px">
@@ -601,6 +603,9 @@ window.BUBBLE_FIREBASE_CONFIG = {
   publish:(room,publicState,privateState)=>D.update(r(room),{public:publicState,private:privateState}),
   watchPublic:(room,cb,error)=>watch(room,'public',cb,error),
   watchMembers:(room,cb,error)=>watch(room,'members',cb,error),
+  watchRelief:(room,cb,error)=>watch(room,'reliefRequests',cb,error),
+  watchOwnRelief:(room,cb,error)=>watch(room,`reliefRequests/${uid}`,cb,error),
+  requestRelief:(room,request)=>D.set(r(room,`reliefRequests/${uid}`),request),
   watchVotes:(room,cb,error)=>watch(room,'votes',cb,error),
   watchOwnVote:(room,cb,error)=>watch(room,`votes/${uid}`,cb,error),
   readVotes:room=>read(room,'votes'),
@@ -767,6 +772,7 @@ function renderAll() {
   renderTeams();
   renderTimer();
   renderRegBtns();
+  renderRelief();
   renderGuide();
   pushBroadcastState();
   saveToStorage();
@@ -1182,6 +1188,7 @@ function announce(icon, role, title, body, effect, colorVar) {
 }
 
 function cbAction(type) {
+  if(type==='bailout'&&(!roomStarted||S.gameEnded||spinning||closingVotes||!cloudConnected)){addLog('投票の集計・抽選・結果演出中は緊急緩和を発動できません。','warn');return;}
   if (type === 'bailout' && cbBailoutUsed) return;
   if (type === 'easy') {
     S.bubbleIndex = Math.max(0, S.bubbleIndex-15);
@@ -1281,16 +1288,18 @@ function projectionSnapshot(){
  const revealed=!!S.voteClosed||S.appliedRound===S.round,applied=S.appliedRound===S.round;
  const saved=applied&&S.roundImpact?.round===S.round&&S.roundImpact?.epoch===S.epoch?S.roundImpact:null;
  const effects=revealed?(saved?.effects||S.teams.map(t=>investmentEffect(t.choice))):[];
- const rawDelta=revealed?effects.reduce((sum,e)=>sum+e.bub,0):0;
- const before=saved?saved.before:S.bubbleIndex,after=saved?saved.after:Math.max(0,before+rawDelta);
- const impact=revealed&&(!applied||saved)?{before,after,delta:after-before,rawDelta,probBefore:saved?.probBefore??null,probAfter:saved?.probAfter??null}:null;
- return {round:S.round,maxRounds:MAX_ROUNDS,started:roomStarted,voteOpen:!!S.voteOpen,revealed,applied,gameEnded:!!S.gameEnded,marketCollapseCount:S.marketCollapseCount,prob:collapseProb(),active:bubbleActive(),liveIndex:S.bubbleIndex,impact,
- teams:S.teams.map((t,i)=>({name:t.name,assets:t.assets,tokens:t.tokens,collapsedCount:t.collapsedCount,choice:revealed?(t.choice||''):'',votes:revealed?(S.voteResults?.[i]?.count||0):null,winningVotes:revealed?(S.voteResults?.[i]?.counts?.[t.choice]??null):null,tied:revealed?!!S.voteResults?.[i]?.tied:false,effect:revealed?effects[i]:null}))};
+ return {round:S.round,maxRounds:MAX_ROUNDS,started:roomStarted,voteOpen:!!S.voteOpen,revealed,applied,gameEnded:!!S.gameEnded,marketCollapseCount:S.marketCollapseCount,active:bubbleActive(),totalInvestmentPoints:revealed?effects.reduce((sum,e)=>sum+e.pts,0):null,
+ teams:S.teams.map((t,i)=>({name:t.name,assets:t.assets,tokens:t.tokens,collapsedCount:t.collapsedCount,choice:revealed?(t.choice||''):'',votes:revealed?(S.voteResults?.[i]?.count||0):null,winningVotes:revealed?(S.voteResults?.[i]?.counts?.[t.choice]??null):null,tied:revealed?!!S.voteResults?.[i]?.tied:false,effect:revealed?{pts:effects[i].pts,tok:effects[i].tok}:null}))};
 }
 
 function pushBroadcastState(){if(!bcWin||bcWin.closed)return;bcWin.postMessage({type:'STATE',...projectionSnapshot()},'*');bcWin.postMessage({type:'TIMER',t:S.timer,running:S.timerRunning},'*');}
 
-function bcSend(msg) { if(bcWin&&!bcWin.closed)bcWin.postMessage(msg,'*');roomBroadcast(msg); }
+function bcSend(msg){const message=projectionMessage(msg);if(bcWin&&!bcWin.closed&&message)bcWin.postMessage(message,'*');roomBroadcast(msg);}
+function projectionMessage(msg){
+ if(msg.type==='SPIN')return {type:'SPIN',angle:msg.angle};
+ if(msg.type==='ANNOUNCE'){const effect=msg.title==='緊急量的緩和'?'緊急緩和を発動（このゲームで1回限り）':String(msg.effect||'').split(/[／]/).filter(part=>!/指数|確率/.test(part)).join(' ／ ');return {...msg,effect};}
+ return msg;
+}
 
 // 配信ウィンドウからREADY通知を受け取ったら即座に状態をpush
 window.addEventListener('message', function(e) {
@@ -1382,7 +1391,7 @@ body{background:#05050d;color:#e8e8f0;font-family:'Noto Sans JP',sans-serif;heig
   </div>
 </div>
 <div class="content">
-  <section class="market-panel" aria-label="市場への影響"><div><div class="market-label" id="market-stage">投票開始前</div><div class="market-main" id="market-impact">みんなの投資が市場を動かす</div><div class="market-note" id="market-note">締切後に各班の投資先を公開します</div></div><div class="market-current"><div class="market-label">現在の市場</div><div id="market-live">指数 0 ／ 崩壊確率 0%</div></div></section><p class="negotiation-note" id="negotiation-note">投票中は、他班への声掛け・相談・交渉OK</p>
+  <section class="market-panel" aria-label="各班の投資結果"><div><div class="market-label" id="market-stage">投票開始前</div><div class="market-main" id="projection-summary">班の選択と資産を見比べよう</div><div class="market-note" id="projection-note">締切後に各班の投資先を公開します</div></div><div class="market-current"><div class="market-label">これまでの崩壊</div><div id="projection-collapses">0 / 2回</div></div></section><p class="negotiation-note" id="negotiation-note">投票中は、他班への声掛け・相談・交渉OK</p>
   <div class="grid" id="grid"></div>
   <!-- Announce overlay -->
   <div class="ov" id="ov-ann">
@@ -1435,7 +1444,7 @@ window.addEventListener('message', function(e) {
   const m = e.data;
   if (e.source !== window.opener || !m || !m.type) return;
   if (m.type === 'STATE') { renderState(m); return; }
-  if (m.type === 'SPIN')  { spinFrame(m.angle, m.prob); return; }
+  if (m.type === 'SPIN')  { spinFrame(m.angle); return; }
   if (m.type === 'SHOW_ROULETTE') { document.getElementById('ov-rlt').classList.add('show'); document.getElementById('rlt-res').textContent='🎰 回転中...'; document.getElementById('rlt-btn').style.display='none'; return; }
   if (m.type === 'HIDE_ROULETTE') { document.getElementById('ov-rlt').classList.remove('show'); return; }
   if (m.type === 'SAFE')  { document.getElementById('rlt-res').textContent='✅ SAFE — 崩壊回避！'; document.getElementById('rlt-res').style.color='#30c070'; document.getElementById('rlt-btn').style.display='inline-block'; return; }
@@ -1460,53 +1469,31 @@ window.addEventListener('message', function(e) {
 
 function escapeHTML(value) { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function renderState(m){
- document.getElementById('rnd').textContent=m.round;
- document.getElementById('max-rnd').textContent=m.maxRounds||6;
+ document.getElementById('rnd').textContent=m.round;document.getElementById('max-rnd').textContent=m.maxRounds||6;
  const bst=document.getElementById('bst');bst.textContent=m.active?'🟡 バブル発生中':'🔵 バブル休眠中';bst.className='bs '+(m.active?'active':'dormant');
- document.getElementById('warn').style.display=m.marketCollapseCount>=1?'inline-block':'none';
- const signed=function(value){return(value>0?'+':'')+value;};
- document.getElementById('market-live').textContent='指数 '+m.liveIndex+' ／ 崩壊確率 '+m.prob+'%';
+ document.getElementById('warn').style.display=m.marketCollapseCount>=1?'inline-block':'none';const signed=function(value){return(value>0?'+':'')+value;};
  document.getElementById('market-stage').textContent=m.revealed?(m.applied?'このラウンドの投資結果':'投資先が決定・まだ適用前'):m.voteOpen?'投票中：締切後に一斉公開':'投票開始前';
- document.getElementById('negotiation-note').textContent=m.voteOpen?'他班への声掛け・相談・交渉OK ／ 投票は自分の班に1票':m.revealed?'自分の班の利益と、市場全体への影響を比べてみよう':'投票中は他班とも相談・交渉OK。約束と自分の判断をどう両立する？';
- const impact=m.impact;
- document.getElementById('market-impact').textContent=impact?'全班の投資：指数 '+impact.before+' → '+impact.after+'（'+signed(impact.delta)+'）':m.applied?'投資適用時の市場記録なし':'みんなの投資が、市場のリスクを変える';
- let note=impact?(m.applied?'投資適用時の変化':'これから適用する予定の変化'):m.applied?'現在の市場の状態を右側に表示しています':'各班の投資先は、締切まで表示しません';
- if(impact&&impact.rawDelta!==impact.delta)note+=' ／ 各班の指数効果の合計 '+signed(impact.rawDelta)+'、指数の下限は0';
- if(impact&&impact.probBefore!==null&&impact.probAfter!==null)note+=' ／ 崩壊確率 '+impact.probBefore+'% → '+impact.probAfter+'%';
- document.getElementById('market-note').textContent=note;
+ document.getElementById('projection-summary').textContent=m.revealed?'全班の投資利益：合計 '+signed(m.totalInvestmentPoints)+'P':'班の選択と資産を見比べよう';
+ document.getElementById('projection-note').textContent=m.revealed?'利益だけでなく、蓄積したトークンにも注目しよう':'各班の投資先は、締切まで表示しません';
+ document.getElementById('projection-collapses').textContent=m.marketCollapseCount+' / 2回';
+ document.getElementById('negotiation-note').textContent=m.voteOpen?'他班への声掛け・相談・交渉OK ／ 投票は自分の班に1票':m.revealed?'自分の班の利益と、みんなの選択を比べてみよう':'投票中は他班とも相談・交渉OK。約束と自分の判断をどう両立する？';
  const names={real:'🏠 実物投資',stock:'📈 株式投資',lever:'🚀 レバレッジ',short:'🛡️ 空売り・現金'};
  const grid=document.getElementById('grid'),count=m.teams.length;grid.style.gridTemplateColumns='repeat('+(count>4?Math.ceil(count/2):count)+',minmax(0,1fr))';grid.innerHTML='';
  m.teams.forEach(function(t){const card=document.createElement('div');card.className='tc'+(t.collapsedCount>0?' bust':'');const token=signed(t.tokens),pen=Math.min(Math.max(0,t.assets),Math.floor(Math.max(0,t.assets)*Math.max(0,t.tokens)*TK/100));
  const selection=m.revealed?(names[t.choice]||'行動なし'):m.voteOpen?'投票中・締切後に公開':'投票開始前';
  const vote=m.revealed?((t.winningVotes!==null&&t.winningVotes!==undefined?'採用 '+t.winningVotes+' / 全'+t.votes+'票':t.votes+'票')+(t.tied?' ／ 同数・抽選':'')):'他班と相談・交渉OK';
- const effect=m.revealed&&t.effect?(t.choice?(m.applied?'投資 ':'予定 ')+signed(t.effect.pts)+'P ／ 指数 '+signed(t.effect.bub):'投資による変化なし'):'';
+ const effect=m.revealed&&t.effect?(t.choice?(m.applied?'投資 ':'予定 ')+signed(t.effect.pts)+'P ／ トークン '+signed(t.effect.tok):'投資による変化なし'):'';
  card.innerHTML='<div class="tn">'+escapeHTML(t.name)+'</div><div class="choice ch-'+escapeHTML(t.choice||'none')+'">'+selection+'</div><div class="vote-caption">'+vote+'</div><div class="team-values"><span class="ta">'+t.assets+'<span class="tpu">P</span></span><span class="tt">'+token+'<span class="token-unit"> tok</span></span></div><div class="team-effect">'+effect+'</div><div class="tp">'+(m.active&&t.tokens>0?'崩壊時 −'+pen+'P':'トークンに応じて崩壊時に損失')+'</div>';
- grid.appendChild(card);});drawWheel(undefined,m.prob);
+ grid.appendChild(card);});drawWheel();
 }
 
-function spinFrame(angle, prob) {
-  drawWheel(angle, prob);
-}
-
-function drawWheel(angle, prob) {
-  const cv = document.getElementById('rlt-cv');
-  if (!cv) return;
-  const ctx = cv.getContext('2d');
-  const S=260, cx=S/2, cy=S/2, r=S/2-4;
-  const p = prob || 0;
-  const sa = ((100-p)/100)*Math.PI*2;
-  ctx.clearRect(0,0,S,S);
-  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+sa); ctx.closePath(); ctx.fillStyle='#30c070'; ctx.fill();
-  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,-Math.PI/2+sa,3*Math.PI/2); ctx.closePath(); ctx.fillStyle='#e03030'; ctx.fill();
-  if (angle !== undefined) {
-    const px=cx+Math.cos(angle-Math.PI/2)*(r*.65), py=cy+Math.sin(angle-Math.PI/2)*(r*.65);
-    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(px,py); ctx.strokeStyle='#fff'; ctx.lineWidth=6; ctx.stroke();
-    ctx.beginPath(); ctx.arc(cx,cy,11,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
-  }
-  ctx.fillStyle='#fff'; ctx.font='bold 20px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-  if (p<90){const ms=-Math.PI/2+sa/2; ctx.fillText('SAFE',cx+Math.cos(ms)*(r*.55),cy+Math.sin(ms)*(r*.55));}
-  if (p>10){const md=-Math.PI/2+sa+(Math.PI*2-sa)/2; ctx.fillText('BURST',cx+Math.cos(md)*(r*.48),cy+Math.sin(md)*(r*.48));}
-  if (p===0){ctx.fillStyle='rgba(255,255,255,.5)'; ctx.font='18px sans-serif'; ctx.fillText('休眠中',cx,cy);}
+function spinFrame(angle){drawWheel(angle);}
+function drawWheel(angle){
+ const cv=document.getElementById('rlt-cv');if(!cv)return;const ctx=cv.getContext('2d'),cx=130,cy=130,r=126,sectors=12;
+ ctx.clearRect(0,0,260,260);
+ for(let i=0;i<sectors;i++){const from=-Math.PI/2+i*Math.PI*2/sectors;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,from,from+Math.PI*2/sectors);ctx.closePath();ctx.fillStyle=i%2?'#2b2240':'#3d331a';ctx.fill();ctx.strokeStyle='#5c5073';ctx.lineWidth=1;ctx.stroke();}
+ if(angle!==undefined){const px=cx+Math.cos(angle-Math.PI/2)*(r*.7),py=cy+Math.sin(angle-Math.PI/2)*(r*.7);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(px,py);ctx.strokeStyle='#f0c040';ctx.lineWidth=5;ctx.stroke();}
+ ctx.beginPath();ctx.arc(cx,cy,25,0,Math.PI*2);ctx.fillStyle='#12121a';ctx.fill();ctx.fillStyle='#f0c040';ctx.font='bold 26px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('?',cx,cy);
 }
 
 function showAnnounce(icon,role,title,body,effect,color) {
@@ -1679,6 +1666,7 @@ function updateConfirmBtn(){
 let cloud=null,cloudRoom='',roomName='',memberName='',teamMode=true,cloudReady=false,cloudConnected=false;
 let cloudDirty=false,cloudSaving=false,cloudTimer=null,roomWindow='',windowSignature='',adminLease=null;
 let tvState=null,tvLastWindow=null,tvSending=false,roomStarted=false,roomEvent=null;
+let reliefRequests={},ownRelief=null,reliefSending=false,reliefError='';
 let members={},stops=[],entering=false,saveTicker=null,voteCache={},ownVote=null,closingVotes=false,guideBusy=false;
 const ROOM_SESSION='bubble_named_room_v2';
 function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -1702,7 +1690,7 @@ function publicState(){const signature=[S.epoch,S.round].join(':');if(signature!
  roomName,started:roomStarted,round:S.round,maxRounds:MAX_ROUNDS,phase:S.phase,
  teams:S.teams.map(t=>({id:t.id,name:t.name,assets:t.assets,tokens:t.tokens,choice:t.choice||''})),
  regs:S.regs,bubbleActive:bubbleActive(),applied:S.appliedRound===S.round,gameEnded:!!S.gameEnded,
- window:roomWindow,epoch:S.epoch,news:roomEvent,timer:S.timer,deadline:S.deadline||0,voteOpen:!!S.voteOpen,voteClosed:!!S.voteClosed,voteCloseReason:S.voteCloseReason||'',voteResults:S.voteResults||null
+ window:roomWindow,epoch:S.epoch,news:roomEvent,bailoutUsed:!!cbBailoutUsed,timer:S.timer,deadline:S.deadline||0,voteOpen:!!S.voteOpen,voteClosed:!!S.voteClosed,voteCloseReason:S.voteCloseReason||'',voteResults:S.voteResults||null
 };}
 function snapshotPrivate(){return JSON.parse(JSON.stringify({S,MAX_ROUNDS,setupConfig,cbBailoutUsed,roomStarted,roomEvent,roomWindow,windowSignature,savedAt:Date.now()}));}
 function cloudScheduleSave(){if(!cloudReady||teamMode)return;cloudDirty=true;clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudFlush,35);}
@@ -1730,7 +1718,7 @@ async function selectRoomTeam(id){try{if(!cloudConnected)throw Error('接続が�
  await cloud.chooseTeam(cloudRoom,id);tvTeamId=id;tvSelectedChoice=null;document.getElementById('team-picker').hidden=true;document.getElementById('team-view').style.display='block';if(tvState)renderStudentState(tvState);
  }catch(error){document.getElementById('picker-message').textContent=cloudFailure(error);}}
 
-function renderStudentState(state){tvState=state;renderStudentRules(state);const own=members[cloud.uid];tvTeamId=own?.teamId??tvTeamId;if(tvTeamId<0||!state.teams?.[tvTeamId]){showTeamPicker();return;}
+function renderStudentState(state){tvState=state;renderRelief();renderStudentRules(state);const own=members[cloud.uid];tvTeamId=own?.teamId??tvTeamId;if(tvTeamId<0||!state.teams?.[tvTeamId]){showTeamPicker();return;}
  if(!state.started){document.getElementById('tv-team-name').textContent=state.teams[tvTeamId].name;document.getElementById('tv-invest-area').style.display='none';document.getElementById('tv-phase-notice').style.display='block';document.getElementById('tv-phase-text').textContent='先生が開始するまでお待ちください。';}
  else renderTeamView(state);
  updateRoster();const news=document.getElementById('room-news');news.replaceChildren();news.hidden=!state.news;
@@ -1746,7 +1734,7 @@ async function teacherStart(){teamMode=false;adminLease=await cloud.acquireLease
  const saved=await cloud.readPrivate(cloudRoom);if(saved?.S){S=saved.S;MAX_ROUNDS=saved.MAX_ROUNDS;setupConfig=saved.setupConfig;cbBailoutUsed=!!saved.cbBailoutUsed;roomWindow=saved.roomWindow||'';windowSignature=saved.windowSignature||'';roomStarted=!!saved.roomStarted;roomEvent=saved.roomEvent||null;}else initState();
  cloudReady=true;document.getElementById('admin-view').style.display='block';document.getElementById('setup-modal').style.display=saved&&roomStarted?'none':'flex';selectTeamCount(setupConfig.teamCount);selectRounds(setupConfig.rounds);document.querySelectorAll('.team-name-input').forEach((el,i)=>el.value=setupConfig.teamNames[i]||'');renderAll();
  if(!await cloudFlush())throw Error('ルームを保存できませんでした。ルーム版のデータベースルールを確認してください。');
- stops.push(cloud.watchVotes(cloudRoom,processVotes,cloudFailure));let last='';saveTicker=setInterval(()=>{const s=JSON.stringify({S,setupConfig,cbBailoutUsed,roomEvent,roomStarted});if(s!==last){last=s;cloudScheduleSave();}},250);if(S.roulettePending)finishRoulette(S.roulettePending.id);if(S.gameEnded)showWin(S.marketCollapseCount>=2);
+ stops.push(cloud.watchVotes(cloudRoom,processVotes,cloudFailure));stops.push(cloud.watchRelief(cloudRoom,value=>{reliefRequests=value||{};renderRelief();},cloudFailure));let last='';saveTicker=setInterval(()=>{const s=JSON.stringify({S,setupConfig,cbBailoutUsed,roomEvent,roomStarted});if(s!==last){last=s;cloudScheduleSave();}},250);if(S.roulettePending)finishRoulette(S.roulettePending.id);if(S.gameEnded)showWin(S.marketCollapseCount>=2);
 }
 async function enterRoom(create){if(entering)return;entering=true;document.getElementById('join-room-btn').disabled=true;document.getElementById('create-room-btn').disabled=true;
  try{if(!cloud||!cloudConnected)throw Error('Firebaseへの接続を待ってからお試しください。');roomName=document.getElementById('lobby-room').value.trim().normalize('NFKC');
@@ -1755,8 +1743,8 @@ async function enterRoom(create){if(entering)return;entering=true;document.getEl
  if(!roomName||roomName.length>30||memberName.length>20)throw Error('参加時はルーム名を入力してください。ルーム名は30文字、名前は20文字以内です。');
  cloudRoom=await roomID(roomName);let meta=create?await cloud.createRoom(cloudRoom,roomName,memberName):await cloud.getMeta(cloudRoom);if(!meta)throw Error('ルームが見つかりません。先生のルーム名を確認してください。');roomName=meta.name;
  await cloud.join(cloudRoom,memberName);members[cloud.uid]={name:memberName,teamId:-1};
- if(meta.owner===cloud.uid)await teacherStart();else{teamMode=true;cloudReady=true;document.getElementById('team-view').style.display='block';document.getElementById('setup-modal').style.display='none';stops.push(cloud.watchPublic(cloudRoom,state=>{if(state)renderStudentState(state);},cloudFailure));stops.push(cloud.watchOwnVote(cloudRoom,v=>{ownVote=v;if(tvState)renderStudentState(tvState);},cloudFailure));startClock();}
- stops.push(cloud.watchMembers(cloudRoom,value=>{members=value||{};if(!teamMode&&!clockHandle)startClock();updateRoster();if(teamMode&&tvState){if(members[cloud.uid]?.teamId>=0&&tvState.teams?.[members[cloud.uid].teamId]){document.getElementById('team-picker').hidden=true;renderStudentState(tvState);}else showTeamPicker();}},cloudFailure));
+ if(meta.owner===cloud.uid)await teacherStart();else{teamMode=true;cloudReady=true;document.getElementById('team-view').style.display='block';document.getElementById('setup-modal').style.display='none';stops.push(cloud.watchPublic(cloudRoom,state=>{if(state)renderStudentState(state);},cloudFailure));stops.push(cloud.watchOwnVote(cloudRoom,v=>{ownVote=v;if(tvState)renderStudentState(tvState);},cloudFailure));stops.push(cloud.watchOwnRelief(cloudRoom,value=>{ownRelief=value;renderRelief();},cloudFailure));startClock();}
+ stops.push(cloud.watchMembers(cloudRoom,value=>{members=value||{};renderRelief();if(!teamMode&&!clockHandle)startClock();updateRoster();if(teamMode&&tvState){if(members[cloud.uid]?.teamId>=0&&tvState.teams?.[members[cloud.uid].teamId]){document.getElementById('team-picker').hidden=true;renderStudentState(tvState);}else showTeamPicker();}},cloudFailure));
 
  try{if(!window.bubbleIsolated)localStorage.setItem(ROOM_SESSION,JSON.stringify({roomName,memberName}));}catch{}
  document.getElementById('room-lobby').hidden=true;updateRoster();
@@ -1839,6 +1827,7 @@ async function closeVoting(forced=false){
 async function cloudFlushNow(){while(cloudSaving)await new Promise(resolve=>setTimeout(resolve,20));cloudDirty=true;return cloudFlush();}
 function renderGuide(){
  if(!S.teams||teamMode)return;
+ renderRelief();
  const title=document.getElementById('guide-title'),help=document.getElementById('guide-help'),button=document.getElementById('guide-next');
  const forceButton=document.getElementById('force-close-btn');forceButton.hidden=!S.voteOpen&&!closingVotes;forceButton.disabled=!S.voteOpen||guideBusy||closingVotes||!cloudConnected;forceButton.textContent=closingVotes?'締切・集計中…':'今すぐ締め切る';
  const time=document.getElementById('guide-clock');time.textContent=S.voteClosed?'投票終了':timeLabel(secondsLeft(S));time.classList.toggle('deadline-warning',S.voteOpen&&secondsLeft(S)<=30);
@@ -1871,6 +1860,30 @@ function renderStudentRules(state){
  document.getElementById('rules-investments').innerHTML=INVESTMENTS.map(inv=>{const half=regs.halfStock&&inv.key==='stock',banned=regs.banLever&&inv.key==='lever';const pts=half?Math.floor(inv.pts/2):inv.pts,bub=half?Math.floor(inv.bub/2):inv.bub,tok=half?(Math.floor(inv.tok/2)||inv.tok):inv.tok;return `<tr${banned?' class="banned-row"':''}><th scope="row">${inv.icon} ${inv.name}${banned?'（禁止中）':''}</th><td>${signed(pts)}P</td><td>${signed(bub)}</td><td>${signed(tok)}枚</td></tr>`;}).join('');
  document.getElementById('rules-regulations').textContent=[regs.banLever?'レバレッジは禁止中です。':'',regs.halfStock?'株式の利益・指数効果は半分（端数切り捨て）。トークンは+1枚のままです。':''].filter(Boolean).join(' ')||'現在、投資の規制はありません。';
 }
+
+function reliefAlreadyRequested(){return !!ownRelief&&ownRelief.epoch===tvState?.epoch&&ownRelief.round===tvState?.round;}
+async function requestEmergencyRelief(){
+ if(!teamMode||!cloudReady||!cloudConnected||!tvState?.started||tvState.gameEnded||tvState.bailoutUsed||tvTeamId<0||reliefAlreadyRequested()||reliefSending)return;
+ reliefSending=true;reliefError='';renderRelief();
+ const request={uid:cloud.uid,teamId:tvTeamId,epoch:tvState.epoch,round:tvState.round,sentAt:cloud.timestamp()};
+ try{await cloud.requestRelief(cloudRoom,request);ownRelief=request;}catch(error){reliefError='依頼できませんでした。接続と、最新のデータベースルールを確認してください。';cloudFailure(error);}finally{reliefSending=false;renderRelief();}
+}
+function currentReliefRequests(){return Object.values(reliefRequests||{}).filter(r=>r&&r.epoch===S.epoch&&r.round===S.round&&S.teams?.[r.teamId]);}
+function renderRelief(){
+ if(teamMode){const button=document.getElementById('request-relief-btn'),status=document.getElementById('request-relief-status');if(!button||!status)return;
+ const requested=reliefAlreadyRequested(),used=!!tvState?.bailoutUsed;
+ button.disabled=reliefSending||!cloudConnected||!cloudReady||!tvState?.started||tvState.gameEnded||used||tvTeamId<0||requested;
+ button.textContent=reliefSending?'依頼を送信中…':used?'緊急緩和は発動済み':requested?'このラウンドは依頼済み':'🏦 緊急緩和を依頼する';
+ status.textContent=reliefError||(used?'緊急緩和はゲーム中に1回だけです。':requested?'先生に依頼を送りました。発動するかは先生が判断します。':'先生に緊急緩和を依頼できます。各自1ラウンドに1回。依頼だけでは発動しません。');
+ return;}
+ if(!S.teams)return;const status=document.getElementById('admin-relief-status'),box=document.getElementById('admin-relief-teams'),button=document.getElementById('activate-relief-btn');if(!status||!box||!button)return;
+ const requests=currentReliefRequests(),counts=new Map();for(const request of requests)counts.set(request.teamId,(counts.get(request.teamId)||0)+1);
+ status.textContent=cbBailoutUsed?'緊急緩和は発動済み（このゲームで1回限り）':requests.length?`${counts.size}班・${requests.length}人から緊急緩和の依頼が届いています。`:'このラウンドの依頼はまだありません。';box.replaceChildren();
+ for(const [id,count]of counts){const chip=document.createElement('span');chip.textContent=`${S.teams[id].name}：${count}人`;box.appendChild(chip);}
+ button.disabled=!requests.length||cbBailoutUsed||!roomStarted||S.gameEnded||spinning||closingVotes||!cloudConnected;
+ button.textContent=cbBailoutUsed?'緊急緩和は発動済み':'依頼に応えて緊急緩和を発動（ゲーム中1回）';
+}
+function activateRequestedRelief(){if(teamMode||!cloudReady||!currentReliefRequests().length||cbBailoutUsed||spinning||closingVotes||S.gameEnded||!cloudConnected)return;cbAction('bailout');}
 
 initializeLobby();
 </script>
