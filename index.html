@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BUBBLE｜ファシリテーター管理画面</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@300;400;700;900&display=swap');
+
+:root {
+  --gold: #f0c040;
+  --red: #e03030;
+  --green: #30c070;
+  --blue: #3080e0;
+  --purple: #a060e0;
+  --dark: #0a0a0f;
+  --dark2: #12121a;
+  --dark3: #1a1a28;
+  --border: #2a2a40;
+  --text: #e8e8f0;
+  --dim: #7070a0;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--dark); color: var(--text); font-family: 'Noto Sans JP', sans-serif; min-height: 100vh; }
+
+/* ===== HEADER ===== */
+header {
+  background: var(--dark2);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+}
+.logo { font-family: 'Bebas Neue', cursive; font-size: 22px; letter-spacing: 4px; color: var(--gold); }
+.logo span { display: block; font-family: 'Noto Sans JP', sans-serif; font-size: 10px; color: var(--dim); letter-spacing: 2px; font-weight: 300; }
+.header-badges { display: flex; gap: 10px; align-items: center; }
+.badge { background: var(--dark3); border: 1px solid var(--border); border-radius: 8px; padding: 5px 14px; text-align: center; }
+.badge .bl { font-size: 8px; color: var(--dim); letter-spacing: 2px; }
+.badge .bv { font-family: 'Bebas Neue', cursive; font-size: 22px; color: var(--gold); line-height: 1; }
+.btn-broadcast { background: var(--gold); color: var(--dark); border: none; border-radius: 8px; padding: 9px 18px; font-weight: 900; font-size: 12px; cursor: pointer; font-family: 'Noto Sans JP', sans-serif; transition: all 0.2s; }
+.btn-broadcast:hover { background: #ffd060; }
+
+/* ===== LAYOUT ===== */
+.main { display: grid; grid-template-columns: 1fr 310px; gap: 16px; padding: 16px; max-width: 1400px; margin: 0 auto; }
+.left { display: flex; flex-direction: column; gap: 14px; }
+.right { display: flex; flex-direction: column; gap: 14px; }
+
+/* ===== CARDS ===== */
+.card { background: var(--dark2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+.ct { font-size: 9px; letter-spacing: 3px; color: var(--dim); text-transform: uppercase; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+.ct::before { content: ''; display: block; width: 3px; height: 11px; border-radius: 2px; background: var(--gold); }
+
+/* ===== BUBBLE INDEX ===== */
+.bi-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.bi-num { font-family: 'Bebas Neue', cursive; font-size: 56px; line-height: 1; transition: color 0.5s; }
+.bi-right { text-align: right; }
+.bi-prob .pn { font-family: 'Bebas Neue', cursive; font-size: 28px; color: var(--red); }
+.bi-prob .pl { font-size: 8px; color: var(--dim); letter-spacing: 1px; }
+.bubble-state { font-size: 10px; padding: 2px 8px; border-radius: 4px; display: inline-block; margin-top: 4px; }
+.bubble-state.dormant { background: rgba(112,112,160,0.2); color: var(--dim); }
+.bubble-state.active  { background: rgba(240,192,64,0.2); color: var(--gold); }
+.bar-bg { height: 20px; background: var(--dark3); border-radius: 10px; overflow: hidden; border: 1px solid var(--border); margin: 8px 0; }
+.bar-fill { height: 100%; border-radius: 10px; transition: width 0.8s cubic-bezier(0.34,1.56,0.64,1), background 0.5s; position: relative; overflow: hidden; }
+.bar-fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent); animation: sh 2s infinite; }
+@keyframes sh { from{transform:translateX(-100%)} to{transform:translateX(100%)} }
+.ticks { display: flex; justify-content: space-between; font-size: 8px; color: var(--dim); }
+.adj-row { display: flex; gap: 5px; align-items: center; margin-top: 8px; }
+.adj-btn { background: var(--dark3); border: 1px solid var(--border); border-radius: 5px; padding: 5px 8px; color: var(--text); font-size: 11px; cursor: pointer; transition: all 0.2s; }
+.adj-btn:hover { border-color: var(--gold); color: var(--gold); }
+.threshold-note { font-size: 10px; color: var(--dim); margin-top: 6px; padding: 6px 10px; background: rgba(112,112,160,0.1); border-radius: 6px; border-left: 2px solid var(--dim); }
+.threshold-note.active { color: var(--gold); background: rgba(240,192,64,0.08); border-left-color: var(--gold); }
+
+/* ===== TEAMS ===== */
+.teams-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+/* Bulk invest table */
+.bulk-table { width:100%; border-collapse:collapse; font-size:11px; margin-bottom:10px; }
+.bulk-table th { color:var(--dim); font-size:9px; letter-spacing:2px; font-weight:400; padding:4px 6px; text-align:left; border-bottom:1px solid var(--border); }
+.bulk-table td { padding:5px 6px; border-bottom:1px solid rgba(255,255,255,0.04); vertical-align:middle; }
+.bulk-table tr:last-child td { border-bottom:none; }
+.bulk-inv-btn { background:var(--dark3); border:1px solid var(--border); border-radius:5px; padding:4px 7px; color:var(--dim); font-size:10px; cursor:pointer; transition:all .15s; white-space:nowrap; }
+.bulk-inv-btn:hover { border-color:var(--gold); color:var(--text); }
+.bulk-inv-btn.chosen-real  { background:rgba(48,192,112,0.2); border-color:var(--green); color:var(--green); }
+.bulk-inv-btn.chosen-stock { background:rgba(48,128,224,0.2); border-color:var(--blue); color:var(--blue); }
+.bulk-inv-btn.chosen-lever { background:rgba(240,192,64,0.2); border-color:var(--gold); color:var(--gold); }
+.bulk-inv-btn.chosen-short { background:rgba(160,96,224,0.15); border-color:var(--purple); color:var(--purple); }
+.bulk-inv-btn:disabled { opacity:0.3; cursor:not-allowed; }
+.bulk-all-row { display:flex; gap:5px; margin-bottom:8px; align-items:center; }
+.bulk-all-label { font-size:9px; color:var(--dim); letter-spacing:2px; margin-right:4px; }
+.tc { background: var(--dark3); border: 1px solid var(--border); border-radius: 10px; padding: 12px; cursor: pointer; transition: border-color 0.2s; }
+.tc:hover { border-color: var(--gold); }
+.tc.had-collapse { border-color: rgba(224,48,48,0.4); }
+.tn { font-size: 12px; letter-spacing: 2px; color: var(--dim); margin-bottom: 4px; }
+.ta { font-family: 'Bebas Neue', cursive; font-size: 36px; color: var(--gold); line-height: 1; }
+.ta span { font-size: 13px; color: var(--dim); font-family: 'Noto Sans JP', sans-serif; }
+.tt { font-family: 'Bebas Neue', cursive; font-size: 26px; color: var(--purple); line-height: 1; margin-top: 3px; }
+.tt span { font-size: 11px; color: var(--dim); font-family: 'Noto Sans JP', sans-serif; }
+.tchoice { margin-top: 6px; font-size: 11px; padding: 3px 8px; border-radius: 3px; display: inline-block; }
+.ch-real  { background: rgba(48,192,112,0.2); color: var(--green); }
+.ch-stock { background: rgba(48,128,224,0.2); color: var(--blue); }
+.ch-lever { background: rgba(240,192,64,0.2); color: var(--gold); }
+.ch-short { background: rgba(160,96,224,0.15); color: var(--purple); }
+.ch-none  { background: rgba(255,255,255,0.04); color: var(--dim); }
+
+/* ===== PHASE ===== */
+.phase-bar { display: flex; gap: 5px; margin-bottom: 10px; }
+.ps { flex: 1; height: 3px; border-radius: 2px; background: var(--dark3); transition: background 0.5s; }
+.ps.done { background: var(--green); }
+.ps.cur  { background: var(--gold); }
+.flex-row { display: flex; gap: 8px; }
+.flex-row .btn { flex: 1; }
+
+/* ===== BUTTONS ===== */
+.btn { border: none; border-radius: 7px; padding: 9px 14px; font-family: 'Noto Sans JP', sans-serif; font-weight: 700; font-size: 11px; cursor: pointer; letter-spacing: 1px; transition: all 0.2s; }
+.btn-gold { background: var(--gold); color: var(--dark); }
+.btn-gold:hover { background: #ffd060; transform: translateY(-1px); }
+.btn-red { background: var(--red); color: #fff; }
+.btn-red:hover { background: #f04040; }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+.btn-green { background: var(--green); color: var(--dark); }
+.btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none !important; }
+
+/* ===== ROULETTE ===== */
+.roulette-wrap { text-align: center; }
+.roulette-wheel { width: 130px; height: 130px; margin: 0 auto 10px; position: relative; }
+.roulette-canvas { width: 100%; height: 100%; border-radius: 50%; border: 2px solid var(--border); }
+.roulette-ptr { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 13px solid var(--gold); }
+.roulette-res { font-family: 'Bebas Neue', cursive; font-size: 18px; min-height: 24px; letter-spacing: 2px; }
+
+/* ===== TIMER ===== */
+.timer-num { font-family: 'Bebas Neue', cursive; font-size: 48px; color: var(--gold); text-align: center; line-height: 1; }
+.timer-num.urgent { color: var(--red); animation: pulse 0.5s infinite alternate; }
+@keyframes pulse { from{opacity:1} to{opacity:0.5} }
+
+/* ===== ROLE CARDS ===== */
+.role-card { background: var(--dark3); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+.role-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.role-name { font-weight: 700; font-size: 12px; }
+.rab { background: var(--dark2); border: 1px solid var(--border); border-radius: 5px; padding: 7px 9px; color: var(--text); font-size: 10px; cursor: pointer; text-align: left; font-family: 'Noto Sans JP', sans-serif; transition: all 0.2s; display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 5px; }
+.rab:hover { border-color: var(--gold); color: var(--gold); }
+.rab .eff { color: var(--dim); font-size: 9px; }
+.rab.reg-active { background: rgba(240,192,64,0.15); border-color: var(--gold); color: var(--gold); }
+.rab:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* ===== LOG ===== */
+.log-list { max-height: 160px; overflow-y: auto; font-size: 10px; }
+.log-item { padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.04); display: flex; gap: 6px; }
+.log-t { color: var(--dim); flex-shrink: 0; }
+.log-m.warn   { color: var(--gold); }
+.log-m.danger { color: var(--red); }
+.log-m.good   { color: var(--green); }
+
+/* ===== MODAL ===== */
+.modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 500; align-items: center; justify-content: center; }
+.modal-box { background: var(--dark2); border: 1px solid var(--border); border-radius: 14px; padding: 22px; min-width: 340px; }
+.inv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.inv-btn { background: var(--dark3); border: 1px solid var(--border); border-radius: 8px; padding: 11px; cursor: pointer; text-align: left; color: var(--text); font-family: 'Noto Sans JP', sans-serif; transition: all 0.2s; }
+.inv-btn:hover { border-color: var(--gold); }
+.inv-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.inv-btn.chosen { border-color: var(--gold); background: rgba(240,192,64,0.1); }
+.inv-icon { font-size: 20px; }
+.inv-name { font-weight: 700; font-size: 12px; margin: 3px 0 2px; }
+.inv-desc { font-size: 9px; color: var(--dim); }
+.inv-eff  { font-size: 10px; margin-top: 5px; }
+.token-badge { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 9px; background: rgba(160,96,224,0.2); color: var(--purple); margin-left: 4px; }
+
+/* Admin end overlays */
+.end-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 400; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.end-overlay.show { display: flex; }
+.end-title { font-family: 'Bebas Neue', cursive; font-size: 64px; letter-spacing: 6px; }
+.end-rankings { margin-top: 18px; background: var(--dark2); border: 1px solid var(--border); border-radius: 12px; padding: 18px 28px; text-align: left; min-width: 320px; }
+.end-rank-row { display: flex; align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.end-rank-row:last-child { border: none; }
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--dark2); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* ===== SETUP MODAL ===== */
+#setup-modal { display:flex; position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:600; align-items:center; justify-content:center; }
+.setup-box { background:var(--dark2); border:1px solid var(--border); border-radius:16px; padding:28px 32px; width:620px; max-height:90vh; overflow-y:auto; }
+.setup-title { font-family:'Bebas Neue',cursive; font-size:32px; color:var(--gold); letter-spacing:5px; margin-bottom:4px; }
+.setup-sub { font-size:11px; color:var(--dim); letter-spacing:2px; margin-bottom:22px; }
+.setup-section { margin-bottom:20px; }
+.setup-label { font-size:10px; letter-spacing:3px; color:var(--dim); margin-bottom:8px; display:flex; align-items:center; gap:6px; }
+.setup-label::before { content:''; display:block; width:3px; height:10px; border-radius:2px; background:var(--gold); }
+.setup-row { display:flex; gap:8px; align-items:center; margin-bottom:6px; }
+.setup-num-btns { display:flex; gap:6px; flex-wrap:wrap; }
+.setup-num-btn { background:var(--dark3); border:1px solid var(--border); border-radius:7px; padding:7px 14px; color:var(--text); font-family:'Bebas Neue',cursive; font-size:18px; cursor:pointer; transition:all .2s; min-width:44px; text-align:center; }
+.setup-num-btn:hover { border-color:var(--gold); color:var(--gold); }
+.setup-num-btn.active { background:rgba(240,192,64,0.15); border-color:var(--gold); color:var(--gold); }
+.setup-round-btns { display:flex; gap:6px; }
+.team-name-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+.team-name-input { background:var(--dark3); border:1px solid var(--border); border-radius:7px; padding:8px 12px; color:var(--text); font-family:'Noto Sans JP',sans-serif; font-size:12px; width:100%; outline:none; transition:border-color .2s; }
+.team-name-input:focus { border-color:var(--gold); }
+.team-name-row { display:flex; align-items:center; gap:8px; }
+.team-name-lbl { font-family:'Bebas Neue',cursive; font-size:14px; color:var(--dim); min-width:28px; }
+/* Firebase status and mobile team controls */
+#cloud-status{padding:9px 16px;background:#141420;border-bottom:1px solid var(--border);font-size:12px;overflow-wrap:anywhere}
+#cloud-gate{display:flex;position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:1000;align-items:center;justify-content:center;padding:16px}
+#cloud-gate p{font-size:14px;line-height:1.9;margin:20px 0;overflow-wrap:anywhere}
+body.cloud-offline #admin-view button,body.cloud-offline #team-view button{pointer-events:none;opacity:.4}
+#team-view{max-width:720px;margin:auto;padding:20px}
+.team-header{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:20px}
+.team-header-name{font-size:24px;font-weight:900;color:var(--gold)}
+.team-header-status{font-size:12px;color:var(--dim)}
+.team-status-bar{display:flex;justify-content:space-around;gap:12px;padding:20px 12px;border:1px solid var(--border);border-radius:12px;background:var(--dark2)}
+.team-stat{text-align:center}.team-stat-val{font-size:30px;font-weight:900}.team-stat-lbl{font-size:10px;color:var(--dim)}
+.team-regulation{margin-top:12px;padding:12px;background:var(--dark3);border-radius:8px;font-size:13px}
+.team-inv-title{text-align:center;margin:24px 0 16px;font-size:14px}
+.team-inv-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.team-inv-card{padding:20px 14px;border:2px solid var(--border);border-radius:12px;background:var(--dark2);cursor:pointer;min-height:180px}
+.team-inv-card.selected{border-color:var(--gold);background:rgba(240,192,64,.1)}
+.team-inv-card.disabled{opacity:.35;cursor:not-allowed}
+.team-inv-icon{font-size:28px}.team-inv-name{font-size:16px;font-weight:700;margin:8px 0}.team-inv-pts{font-size:24px;font-weight:900}
+.team-inv-detail{font-size:12px;color:var(--dim);line-height:1.8;margin-top:8px}
+.team-confirm-btn{width:100%;padding:18px;margin-top:20px;border:0;border-radius:10px;background:var(--gold);font:700 14px 'Noto Sans JP',sans-serif;color:var(--dark);cursor:pointer}
+.team-confirm-btn.waiting,.team-confirm-btn:disabled{opacity:.45}.team-confirm-btn.sent{background:var(--green)}
+.team-phase-notice{text-align:center;padding:50px 16px}.team-phase-notice-icon{font-size:40px;margin-bottom:20px}
+.qr-box{background:var(--dark2);padding:24px;border:1px solid var(--border);border-radius:16px;text-align:center;max-width:94vw;width:520px}
+.qr-title{font-size:24px;color:var(--gold);font-weight:900}.qr-sub{font-size:12px;margin:12px 0 20px;color:var(--dim)}
+#qr-canvas{max-width:100%;height:auto}.qr-url{font-size:11px;overflow-wrap:anywhere;margin:16px 0;user-select:all}
+.qr-close{padding:12px 28px;background:var(--gold);border:0;border-radius:8px;cursor:pointer}
+@media(max-width:900px){.main{grid-template-columns:1fr}header{position:static;flex-wrap:wrap;gap:12px}.header-badges{flex-wrap:wrap}.setup-box{width:100%;padding:22px}.teams-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:420px){#team-view{padding:14px}.team-header{align-items:flex-start;flex-direction:column}.team-inv-card{padding:14px 10px}.team-stat-val{font-size:23px}}
+
+[hidden]{display:none!important}#admin-view,#setup-modal{display:none}#room-lobby{display:flex}
+.room-overlay{position:fixed;inset:0;z-index:900;background:rgba(6,6,14,.98);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.room-box{width:100%;max-width:560px;max-height:94dvh;overflow:auto;padding:30px;background:var(--dark2);border:1px solid var(--border);border-radius:20px}
+.room-logo{font-size:34px;font-weight:900;letter-spacing:7px;color:var(--gold)}.room-box h1{font-size:23px;margin:14px 0}.room-help{color:#a6a6c4;line-height:1.9;font-size:14px;margin:12px 0}
+.room-box label{display:block;margin:20px 0 7px;font-size:14px}.room-box input{width:100%;background:var(--dark3);color:var(--text);border:1px solid #555574;border-radius:10px;padding:15px;font:inherit;font-size:17px;min-height:50px}.room-box input:focus{outline:2px solid var(--gold)}
+.room-actions{display:flex;gap:12px;flex-direction:column;margin-top:24px}.room-actions .btn{font-size:16px;padding:17px}#lobby-message,#picker-message{font-size:14px;line-height:1.8;margin:16px 0;color:var(--gold);overflow-wrap:anywhere}
+#picker-teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}#picker-teams button{padding:17px 10px;min-height:80px;text-align:left;font-size:15px}#picker-teams small{display:block;font-size:12px;color:#a6a6c4;margin-top:5px}
+.room-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.room-toolbar span{flex:1;font-size:14px}#captain-notice{padding:12px;background:var(--dark3);border-radius:8px;font-size:14px;margin-bottom:16px;line-height:1.7}
+#admin-room-name{font-size:22px;color:var(--gold)}#admin-member-count{font-size:13px;margin:8px 0;color:#aaaacb}#admin-members{display:flex;gap:8px;flex-wrap:wrap}.member-chip{padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:12px}.member-chip button{margin-left:7px;min-height:36px;font-size:12px}
+#room-news,#room-results{margin:16px 0;background:var(--dark2);border:1px solid var(--gold);padding:18px;border-radius:12px;line-height:1.9}#room-news h3{color:var(--gold);font-size:19px}.room-rank{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);gap:10px}
+button{touch-action:manipulation}.btn,.adj-btn,.bulk-inv-btn,.rab{min-height:44px}.bulk-table{font-size:13px}.bulk-table td{padding:8px}.bulk-inv-btn{min-width:44px;font-size:14px}.team-inv-card{touch-action:manipulation}header{position:static}.modal-box{min-width:0;width:min(94vw,520px)}
+@media(max-width:1100px){.main{grid-template-columns:1fr}.header-badges{flex-wrap:wrap}header{flex-wrap:wrap;gap:12px}.card{overflow-x:auto}.room-box{padding:22px}.btn{font-size:13px}}
+@media(max-width:500px){.bulk-table th{letter-spacing:0}.bulk-table td{padding:5px 2px}.bulk-inv-btn{min-width:39px}.room-box{padding:20px 16px}}
+</style>
+</head>
+<body><div id="room-lobby" class="room-overlay">
+  <div class="room-box">
+    <div class="room-logo">BUBBLE</div><h1>みんなで同じルームへ</h1>
+    <p class="room-help">先生はルームを作成。生徒は同じルーム名で参加します。</p>
+    <form id="room-form" onsubmit="event.preventDefault();enterRoom(false)">
+      <label for="lobby-room">ルーム名</label><input id="lobby-room" maxlength="30" placeholder="例：IT戦略1組" required autocomplete="off">
+      <label for="lobby-name">あなたの名前</label><input id="lobby-name" maxlength="20" placeholder="例：たなか" required autocomplete="off">
+      <div class="room-actions"><button id="join-room-btn" type="submit" class="btn btn-gold">ルームに入る</button><button id="create-room-btn" type="button" class="btn btn-outline" onclick="enterRoom(true)">先生：ルームを作る</button></div>
+    </form>
+    <p id="lobby-message" role="status">Firebase接続準備中…</p>
+    <button id="resume-room-btn" class="btn btn-outline" hidden onclick="resumeRoom()">前回のルームに戻る</button>
+    <p class="room-help">全員、同じページを使います。チーム別のURLは不要です。</p>
+  </div>
+</div>
+<div id="team-picker" class="room-overlay" hidden><div class="room-box"><h1 id="picker-title">チームを選んで参加</h1><p class="room-help">先生に指定されたチームを選んでください。最初に入った人が送信係になります。</p><div id="picker-teams"></div><p id="picker-message" role="status"></p><button class="btn btn-outline" onclick="leaveRoom()">ルームから退出</button></div></div>
+
+<div id="cloud-status" role="status">Firebase接続準備中…</div>
+
+
+<!-- ===================== TEAM INPUT VIEW ===================== -->
+<div id="team-view" style="display:none"><div class="room-toolbar"><span id="member-label"></span><button class="btn btn-outline" onclick="showTeamPicker()">チーム変更</button><button class="btn btn-outline" onclick="leaveRoom()">退出</button></div><div id="captain-notice"></div><section id="room-news" hidden></section><section id="room-results" hidden></section>
+  <div class="team-header">
+    <div class="team-header-name" id="tv-team-name">チーム 1</div>
+    <div class="team-header-status" id="tv-round-info">ROUND 1 / 6</div>
+  </div>
+  <div class="team-status-bar">
+    <div class="team-stat">
+      <div class="team-stat-val" style="color:var(--gold)" id="tv-assets">100</div>
+      <div class="team-stat-lbl">ASSETS (P)</div>
+    </div>
+    <div class="team-stat">
+      <div class="team-stat-val" style="color:var(--purple)" id="tv-tokens">+0</div>
+      <div class="team-stat-lbl">TOKENS</div>
+    </div>
+    <div class="team-stat">
+      <div class="team-stat-val" style="color:var(--dim)" id="tv-bubble">休眠中</div>
+      <div class="team-stat-lbl">BUBBLE</div>
+    </div>
+  </div>
+  <div class="team-regulation" id="tv-regulation"></div>
+  <div id="tv-phase-notice" class="team-phase-notice" style="display:none">
+    <div class="team-phase-notice-icon">⏳</div>
+    <div class="team-phase-notice-text" id="tv-phase-text">投資フェーズをお待ちください</div>
+  </div>
+  <div id="tv-invest-area">
+    <div class="team-inv-area">
+      <div class="team-inv-title">— 投資先を選んでください —</div>
+      <div class="team-inv-grid" id="tv-inv-grid"></div>
+    </div>
+    <div class="team-confirm-area">
+      <button class="team-confirm-btn waiting" id="tv-confirm-btn" onclick="teamConfirm()">選択してください</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ADMIN VIEW ===================== -->
+<div id="admin-view">
+<header>
+  <div class="logo">BUBBLE <span>IBGYBG — ファシリテーター管理画面 ルーム版</span></div>
+  <div class="header-badges">
+    <div class="badge"><div class="bl">ROUND</div><div class="bv" id="h-round">1</div></div>
+    <div class="badge"><div class="bl">PHASE</div><div class="bv" id="h-phase" style="font-size:13px;padding-top:4px">交渉</div></div>
+    <div class="badge"><div class="bl">BUBBLE INDEX</div><div class="bv" id="h-bubble">0</div></div>
+    <div class="badge"><div class="bl">BUBBLE STATE</div><div class="bv" id="h-state" style="font-size:11px;padding-top:4px;color:var(--dim)">休眠中</div></div>
+    <div class="badge"><div class="bl">崩壊回数</div><div class="bv" id="h-collapses" style="color:var(--red)">0 / 2</div></div>
+    
+    <button class="btn-broadcast" onclick="leaveRoom()">ルーム退出</button>
+    <button class="btn-broadcast" style="background:var(--dark3);color:var(--text);border:1px solid var(--border)" onclick="openSetup()">⚙ 設定</button>
+  </div>
+</header>
+
+<div class="main">
+<div class="left"><div class="card"><div class="ct">ルーム参加者</div><h2 id="admin-room-name"></h2><p id="admin-member-count"></p><div id="admin-members"></div></div>
+
+  <!-- Phase -->
+  <div class="card" style="padding:12px 16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <div class="ct" style="margin:0">フェーズ進行</div>
+      <span style="font-size:10px;color:var(--dim)" id="phase-label">① 交渉フェーズ（3分）</span>
+    </div>
+    <div class="phase-bar" id="phase-bar"></div>
+    <div class="flex-row">
+      <button class="btn btn-outline" onclick="prevPhase()">◀ 戻る</button>
+      <button class="btn btn-gold" onclick="nextPhase()">次のフェーズへ ▶</button>
+    </div>
+  </div>
+
+  <!-- Bubble Index -->
+  <div class="card">
+    <div class="ct">バブル指数（管理者のみ）</div>
+    <div class="bi-row">
+      <div>
+        <div class="bi-num" id="bi-num">0</div>
+        <div style="font-size:9px;color:var(--dim);letter-spacing:2px">BUBBLE INDEX</div>
+      </div>
+      <div class="bi-right">
+        <div class="bi-prob"><div class="pn" id="bi-prob">0%</div><div class="pl">崩壊確率</div></div>
+        <div class="bubble-state dormant" id="bubble-state-badge">🔵 バブル休眠中（指数≤30）</div>
+      </div>
+    </div>
+    <div class="bar-bg"><div class="bar-fill" id="bi-fill" style="width:0%;background:var(--dim)"></div></div>
+    <div class="ticks"><span>0</span><span>30</span><span>50</span><span>75</span><span>100</span><span>125</span></div>
+    <div class="threshold-note" id="threshold-note">🔵 バブル指数が30以下のため、崩壊は発生しません。ルーレットも引く必要はありません。</div>
+    <div class="adj-row">
+      <button class="adj-btn" onclick="adjustIdx(-10)">−10</button>
+      <button class="adj-btn" onclick="adjustIdx(-5)">−5</button>
+      <button class="adj-btn" onclick="adjustIdx(-1)">−1</button>
+      <span style="flex:1;text-align:center;font-size:9px;color:var(--dim)">手動調整</span>
+      <button class="adj-btn" onclick="adjustIdx(1)">+1</button>
+      <button class="adj-btn" onclick="adjustIdx(5)">+5</button>
+      <button class="adj-btn" onclick="adjustIdx(10)">+10</button>
+    </div>
+  </div>
+
+  <!-- Teams -->
+  <div class="card">
+    <div class="ct" style="justify-content:space-between">
+      <span>投資選択・資産管理</span>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-outline" style="font-size:9px;padding:4px 8px" onclick="toggleBulkView()">⇄ 表示切替</button>
+      </div>
+    </div>
+    <div style="font-size:9px;color:var(--purple);margin-bottom:8px;padding:5px 8px;background:rgba(160,96,224,0.08);border-radius:6px;border-left:2px solid var(--purple)">
+      🪙 トークンは毎ラウンド蓄積。崩壊時ペナルティ = トークン数 × 10% の資産減少（バブル指数30以下なら崩壊なし）
+    </div>
+
+    <!-- 一括入力ビュー -->
+    <div id="bulk-view">
+      <div class="bulk-all-row">
+        <span class="bulk-all-label">全チーム一括：</span>
+        <button class="bulk-inv-btn" onclick="setAllChoice('real')">🏠 実物</button>
+        <button class="bulk-inv-btn" onclick="setAllChoice('stock')">📈 株式</button>
+        <button class="bulk-inv-btn" id="bulk-all-lever" onclick="setAllChoice('lever')">🚀 レバレッジ</button>
+        <button class="bulk-inv-btn" onclick="setAllChoice('short')">🛡️ 空売り</button>
+        <button class="bulk-inv-btn" style="color:var(--dim)" onclick="setAllChoice(null)">✕ クリア</button>
+      </div>
+      <table class="bulk-table" id="bulk-table"></table>
+    </div>
+
+    <!-- カードビュー -->
+    <div id="card-view" style="display:none">
+      <div class="teams-grid" id="teams-grid"></div>
+    </div>
+
+    <div style="margin-top:10px;display:flex;gap:8px">
+      <button class="btn btn-gold" style="flex:2" onclick="applyAll()">✅ 全チームの投資を確定・適用</button>
+      <button class="btn btn-outline" style="flex:1" onclick="resetChoices()">🔄 選択リセット</button>
+    </div>
+  </div>
+
+  <!-- Roulette -->
+  <div class="card roulette-wrap">
+    <div class="ct">崩壊ルーレット（各ラウンド / 指数>30のみ）</div>
+    <div class="roulette-wheel">
+      <canvas class="roulette-canvas" id="admin-canvas" width="130" height="130"></canvas>
+      <div class="roulette-ptr"></div>
+    </div>
+    <div class="roulette-res" id="admin-roulette-res" style="text-align:center;margin-bottom:8px">— 回転待ち —</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-red" onclick="spinRoulette()" id="spin-btn" style="flex:2">🎰 ルーレット回転</button>
+      <button class="btn btn-outline" onclick="adminDismissRoulette()" style="flex:1;font-size:10px">配信を閉じる</button>
+    </div>
+    <div style="text-align:center;font-size:9px;color:var(--dim);margin-top:5px">崩壊確率: <span id="admin-prob-disp">0%</span> ／ 指数30以下は崩壊なし</div>
+  </div>
+
+</div>
+<div class="right">
+
+  <!-- Timer -->
+  <div class="card">
+    <div class="ct">交渉タイマー</div>
+    <div class="timer-num" id="timer-disp">3:00</div>
+    <div style="display:flex;gap:5px;margin-top:6px;margin-bottom:6px">
+      <button class="btn btn-outline" style="flex:1;font-size:10px" onclick="setTimer(60)">1分</button>
+      <button class="btn btn-outline" style="flex:1;font-size:10px;border-color:var(--gold);color:var(--gold)" onclick="setTimer(180)" id="timer-preset-active">3分</button>
+      <button class="btn btn-outline" style="flex:1;font-size:10px" onclick="setTimer(300)">5分</button>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-green" onclick="toggleTimer()" id="timer-btn" style="flex:2">▶ スタート</button>
+      <button class="btn btn-outline" onclick="resetTimer()" style="flex:1">↺</button>
+    </div>
+  </div>
+
+  <!-- Roles -->
+  <div class="card">
+    <div class="ct" style="justify-content:space-between">
+      <span>ファシリテーターロール</span>
+      <button class="btn btn-outline" onclick="adminDismissAnnounce()" style="font-size:9px;padding:4px 8px">アナウンス閉じる</button>
+    </div>
+
+    <!-- 中央銀行 -->
+    <div class="role-card">
+      <div class="role-header"><div class="role-name">🏦 中央銀行</div><span style="font-size:9px;color:var(--dim)">金利操作</span></div>
+      <button class="rab" onclick="cbAction('easy')"><span>金融緩和（低金利）</span><span class="eff">指数−15 / 全チーム+10P</span></button>
+      <button class="rab" onclick="cbAction('tight')"><span>金融引き締め（高金利）</span><span class="eff">指数+20 / 全チーム−10P</span></button>
+      <button class="rab" id="cb-bailout-btn" onclick="cbAction('bailout')"><span>緊急緩和 <span id="cb-used-lbl"></span></span><span class="eff">指数−30（1回限り）</span></button>
+    </div>
+
+    <!-- 規制当局 -->
+    <div class="role-card">
+      <div class="role-header"><div class="role-name">⚖️ 規制当局</div><span style="font-size:9px;color:var(--dim)">投資制限</span></div>
+      <button class="rab" id="reg-lever-btn" onclick="regAction('ban-lever')"><span id="reg-lever-lbl">レバレッジ投資を禁止</span><span class="eff">🚀不可</span></button>
+      <button class="rab" id="reg-stock-btn" onclick="regAction('ban-stock')"><span id="reg-stock-lbl">株式投資を制限（効果半減）</span><span class="eff">📈→50%</span></button>
+      <button class="rab" onclick="regAction('lift')"><span>全規制解除</span><span class="eff">すべてリセット</span></button>
+    </div>
+
+    <!-- メディア -->
+    <div class="role-card">
+      <div class="role-header"><div class="role-name">📺 メディア</div><span style="font-size:9px;color:var(--dim)">情報操作（35%ガセ）</span></div>
+      <div style="font-size:9px;color:var(--dim);margin-bottom:6px;line-height:1.5">
+        真報：景気絶好調→指数−5 / 崩壊迫る→指数+10<br>
+        ガセ：景気絶好調→指数+10 / 崩壊迫る→指数−5
+      </div>
+      <button class="rab" onclick="mediaAction('boom')"><span>「景気絶好調！」速報</span><span class="eff">35%でガセ / 内部抽選</span></button>
+      <button class="rab" onclick="mediaAction('crash')"><span>「崩壊迫る！」速報</span><span class="eff">35%でガセ / 内部抽選</span></button>
+    </div>
+  </div>
+
+  <!-- Log -->
+  <div class="card">
+    <div class="ct">イベントログ（管理者のみ）</div>
+    <div class="log-list" id="log-list">
+      <div class="log-item"><span class="log-t">00:00</span><span class="log-m good">ゲーム開始 v3</span></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- Admin end overlays -->
+<div class="end-overlay" id="admin-defeat" style="display:none">
+  <div class="end-title" style="color:var(--red)">全員敗北</div>
+  <div style="color:var(--dim);margin:10px 0;font-size:13px">5ラウンド完走できず — IBGYBG</div>
+  <div class="end-rankings" id="admin-defeat-rankings"></div>
+  <div style="margin-top:16px;display:flex;gap:10px">
+    <button class="btn btn-outline" onclick="document.getElementById('admin-defeat').classList.remove('show')">← 戻る</button>
+    <button class="btn btn-red" onclick="resetGame()">🔄 リセット</button>
+  </div>
+</div>
+
+<div class="end-overlay" id="admin-win" style="display:none">
+  <div class="end-title" id="admin-win-title" style="color:var(--gold)">ゲーム終了</div>
+  <div style="color:var(--dim);margin:10px 0;font-size:13px" id="admin-win-sub"></div>
+  <div class="end-rankings" id="admin-win-rankings"></div>
+  <div style="margin-top:16px">
+    <button class="btn btn-gold" onclick="resetGame()">🔄 リセット</button>
+  </div>
+</div>
+</div><!-- /admin-view -->
+
+<!-- ===================== BROADCAST VIEW ===================== -->
+
+<!-- Setup Modal -->
+<div id="setup-modal">
+  <div class="setup-box">
+    <div class="setup-title">⚙ ゲーム設定</div>
+    <div class="setup-sub">BUBBLE — IBGYBG</div>
+
+    <!-- チーム数 -->
+    <div class="setup-section">
+      <div class="setup-label">チーム数</div>
+      <div class="setup-num-btns" id="team-count-btns">
+        <button class="setup-num-btn" onclick="selectTeamCount(2)">2</button>
+        <button class="setup-num-btn" onclick="selectTeamCount(3)">3</button>
+        <button class="setup-num-btn" onclick="selectTeamCount(4)">4</button>
+        <button class="setup-num-btn" onclick="selectTeamCount(5)">5</button>
+        <button class="setup-num-btn" onclick="selectTeamCount(6)">6</button>
+        <button class="setup-num-btn active" onclick="selectTeamCount(8)">8</button>
+        <button class="setup-num-btn" onclick="selectTeamCount(10)">10</button>
+        <button class="setup-num-btn" onclick="selectTeamCount(12)">12</button>
+      </div>
+    </div>
+
+    <!-- チーム名 -->
+    <div class="setup-section">
+      <div class="setup-label">チーム名（任意・空欄でデフォルト）</div>
+      <div class="team-name-grid" id="team-name-inputs"></div>
+    </div>
+
+    <!-- ラウンド数 -->
+    <div class="setup-section">
+      <div class="setup-label">ラウンド数</div>
+      <div class="setup-round-btns" id="round-count-btns">
+        <button class="setup-num-btn" onclick="selectRounds(3)">3</button>
+        <button class="setup-num-btn" onclick="selectRounds(4)">4</button>
+        <button class="setup-num-btn" onclick="selectRounds(5)">5</button>
+        <button class="setup-num-btn active" onclick="selectRounds(6)">6</button>
+        <button class="setup-num-btn" onclick="selectRounds(8)">8</button>
+        <button class="setup-num-btn" onclick="selectRounds(10)">10</button>
+      </div>
+    </div>
+
+    <button class="btn btn-gold" style="width:100%;font-size:14px;padding:14px" onclick="startGame()">🎮 ゲーム開始</button>
+  </div>
+</div>
+
+<!-- Invest Modal -->
+<div class="modal-bg" id="invest-modal" style="display:none">
+  <div class="modal-box">
+    <div style="font-family:'Bebas Neue',cursive;font-size:24px;color:var(--gold);letter-spacing:3px;margin-bottom:2px" id="modal-team-name">TEAM 1</div>
+    <div style="font-size:10px;color:var(--dim);margin-bottom:14px" id="modal-team-status"></div>
+    <div class="inv-grid" id="modal-inv-btns"></div>
+    <button class="btn btn-outline" onclick="closeModal()" style="width:100%">閉じる</button>
+  </div>
+</div>
+
+<script>// Firebase Console → プロジェクトの設定 → 全般 → マイアプリ → Web アプリ
+// 表示される firebaseConfig の内容を以下に設定してください。
+// apiKey は Web アプリ用の設定値です。サービスアカウント秘密鍵は使用しません。
+window.BUBBLE_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCQJqLiPBnXu2IHYz1dnn-UO42adUCX6pY",
+  authDomain: "bubble-9d4be.firebaseapp.com",
+  databaseURL: "https://bubble-9d4be-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "bubble-9d4be",
+  storageBucket: "bubble-9d4be.firebasestorage.app",
+  messagingSenderId: "1079780680467",
+  appId: "1:1079780680467:web:337135d136636286d4f0e6"
+};
+</script>
+<script>window.BubbleFirebase={async connect(config){
+ const version='13.4.0';
+ const [A,U,D]=await Promise.all(['app','auth','database'].map(s=>import(`https://www.gstatic.com/firebasejs/${version}/firebase-${s}.js`)));
+ const app=A.initializeApp(config),auth=U.getAuth(app);await auth.authStateReady();if(!auth.currentUser)await U.signInAnonymously(auth);
+ const db=D.getDatabase(app),uid=auth.currentUser.uid;
+ const r=(room,suffix='')=>D.ref(db,`bubbleRooms/${room}${suffix?'/'+suffix:''}`);
+ const read=async(room,suffix)=>(await D.get(r(room,suffix))).val();
+ const watch=(room,suffix,cb,error)=>D.onValue(r(room,suffix),s=>cb(s.val()),error);
+ return {uid,timestamp:D.serverTimestamp,
+  watchConnection:cb=>D.onValue(D.ref(db,'.info/connected'),s=>cb(s.val()===true)),
+  getMeta:room=>read(room,'meta'),
+  async createRoom(room,name,ownerName){const result=await D.runTransaction(r(room,'meta'),old=>old===null?{name,ownerName,owner:uid,createdAt:D.serverTimestamp()}:undefined,{applyLocally:false});if(!result.committed)throw Error('そのルーム名は使用中です。「ルームに入る」から参加するか、別の名前で作成してください。');return result.snapshot.val();},
+  async join(room,name){const existing=await read(room,`members/${uid}`);await D.set(r(room,`members/${uid}`),{name,teamId:existing?.teamId??-1,joinedAt:existing?.joinedAt??D.serverTimestamp()});},
+  chooseTeam:(room,team)=>D.update(r(room,`members/${uid}`),{teamId:team}),
+  async claimCaptain(room,team){await D.runTransaction(r(room,`captains/${team}`),old=>old===null?uid:undefined,{applyLocally:false});},
+  setCaptain:(room,team,target)=>D.set(r(room,`captains/${team}`),target),
+  async leave(room,team){if(team>=0){const captain=await read(room,`captains/${team}`);if(captain===uid)await D.remove(r(room,`captains/${team}`));}await D.remove(r(room,`members/${uid}`));},
+  async acquireLease(room,previous){const session=previous||crypto.randomUUID(),ref=r(room,'lease');const result=await D.runTransaction(ref,old=>old===null||old.session===session?{uid,session}:undefined,{applyLocally:false});if(!result.committed)return null;await D.onDisconnect(ref).remove();return session;},
+  releaseLease:room=>D.remove(r(room,'lease')),
+  readPrivate:room=>read(room,'private'),
+  publish:(room,publicState,privateState)=>D.update(r(room),{public:publicState,private:privateState}),
+  watchPublic:(room,cb,error)=>watch(room,'public',cb,error),
+  watchMembers:(room,cb,error)=>watch(room,'members',cb,error),
+  watchCaptains:(room,cb,error)=>watch(room,'captains',cb,error),
+  watchSubmissions:(room,cb,error)=>watch(room,'submissions',cb,error),
+  readSubmissions:room=>read(room,'submissions'),
+  submit:(room,team,sub)=>D.set(r(room,`submissions/${team}`),sub)
+ };
+}};
+</script>
+<script>
+// ==================== CONSTANTS ====================
+let MAX_ROUNDS = 6;
+const BUBBLE_THRESHOLD = 30; // below this: no collapse possible
+const TOKEN_PENALTY_PCT = 10; // per token, percent of assets lost on collapse
+
+const INVESTMENTS = [
+  { key:'real',  icon:'🏠', name:'実物投資',   desc:'低リスク確定',      pts:10,  bub:1,  tok:0,  color:'var(--green)'  },
+  { key:'stock', icon:'📈', name:'株式投資',   desc:'中リスク',          pts:20,  bub:3,  tok:1,  color:'var(--blue)'   },
+  { key:'lever', icon:'🚀', name:'レバレッジ', desc:'高リスク高リターン', pts:40,  bub:7,  tok:2,  color:'var(--gold)'   },
+  { key:'short', icon:'🛡️', name:'空売り・現金',desc:'リスク回避',       pts:-5,  bub:-2, tok:-1, color:'var(--purple)' },
+];
+
+const medals = ['🥇','🥈','🥉'];
+const PHASES = ['① 交渉フェーズ','② 投資選択','③ 崩壊ルーレット','④ 結果確認'];
+
+// ==================== STATE ====================
+let S = {};
+let timerInterval = null;
+let startTime = Date.now();
+let spinning = false;
+let cbBailoutUsed = false;
+
+// Setup config (persists across resets)
+let setupConfig = { teamCount: 8, teamNames: [], rounds: 6 };
+
+function initState() {
+  const names = setupConfig.teamNames;
+  S = {
+    round: 1, phase: 0, bubbleIndex: 0,
+    epoch: crypto.randomUUID(), appliedRound: 0, gameEnded: false, receipts: {},
+    marketCollapseCount: 0,
+    teams: Array.from({length: setupConfig.teamCount}, (_,i) => ({
+      id: i,
+      name: (names[i] && names[i].trim()) ? names[i].trim() : `チーム ${i+1}`,
+      assets: 100, tokens: 0, choice: null, collapsedCount: 0
+    })),
+    regs: { banLever: false, halfStock: false },
+    timer: 180, timerPreset: 180, timerRunning: false,
+  };
+  cbBailoutUsed = false;
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = null;
+  startTime = Date.now();
+}
+
+// ==================== SETUP ====================
+let _setupTeamCount = 8;
+let _setupRounds = 6;
+
+function selectTeamCount(n) {
+  _setupTeamCount = n;
+  document.querySelectorAll('#team-count-btns .setup-num-btn').forEach(b =>
+    b.classList.toggle('active', parseInt(b.textContent) === n));
+  renderTeamNameInputs(n);
+}
+
+function selectRounds(n) {
+  _setupRounds = n;
+  document.querySelectorAll('#round-count-btns .setup-num-btn').forEach(b =>
+    b.classList.toggle('active', parseInt(b.textContent) === n));
+}
+
+function renderTeamNameInputs(count) {
+  const grid = document.getElementById('team-name-inputs');
+  // preserve existing values
+  const existing = [...grid.querySelectorAll('.team-name-input')].map(el => el.value);
+  grid.innerHTML = '';
+  for (let i = 0; i < count; i++) {
+    const row = document.createElement('div');
+    row.className = 'team-name-row';
+    row.innerHTML = `<div class="team-name-lbl">${i+1}</div>
+      <input class="team-name-input" type="text" placeholder="チーム ${i+1}" maxlength="12" value="${escapeHTML(existing[i]||'')}">`;
+    grid.appendChild(row);
+  }
+}
+
+function startGame() {
+  roomStarted = true;
+  // collect names
+  const inputs = document.querySelectorAll('.team-name-input');
+  setupConfig.teamNames = [...inputs].map(el => el.value);
+  setupConfig.teamCount = _setupTeamCount;
+  setupConfig.rounds    = _setupRounds;
+  MAX_ROUNDS = _setupRounds;
+
+  document.getElementById('setup-modal').style.display = 'none';
+  clearStorage();
+  initState();
+  renderAll();
+  drawAdminRoulette();
+  addLog(`ゲーム開始: ${setupConfig.teamCount}チーム / ${MAX_ROUNDS}ラウンド`, 'good');
+}
+
+// ==================== SAVE / LOAD ====================
+function saveToStorage() {
+  cloudScheduleSave();
+  try {
+    localStorage.setItem('bubble_firebase_config', JSON.stringify(setupConfig));
+    localStorage.setItem('bubble_firebase_state', JSON.stringify({
+      S,
+      MAX_ROUNDS,
+      cbBailoutUsed,
+      savedAt: Date.now()
+    }));
+  } catch(e) { /* storage unavailable */ }
+}
+
+function loadFromStorage() {
+  try {
+    const cfg = localStorage.getItem('bubble_firebase_config');
+    if (cfg) {
+      setupConfig = JSON.parse(cfg);
+      MAX_ROUNDS = setupConfig.rounds || 6;
+    }
+    const saved = localStorage.getItem('bubble_firebase_state');
+    if (saved) {
+      const data = JSON.parse(saved);
+      const age = (Date.now() - data.savedAt) / 1000 / 60; // minutes
+      if (age < 180) return data; // 3時間以内なら有効
+    }
+  } catch(e) {}
+  return null;
+}
+
+function clearStorage() {
+  try {
+    localStorage.removeItem('bubble_firebase_state');
+    localStorage.removeItem('bubble_firebase_config');
+  } catch(e) {}
+}
+
+// ==================== HELPERS ====================
+function bubbleActive() { return S.bubbleIndex > BUBBLE_THRESHOLD; }
+
+function collapseProb() {
+  if (!bubbleActive()) return 0;
+  const idx = S.bubbleIndex;
+  if (idx >= 100) return 90;
+  return Math.min(90, Math.round(Math.pow(idx / 100, 2.5) * 90));
+}
+
+// Collapse penalty: tokens × TOKEN_PENALTY_PCT% of current assets
+function calcPenalty(team) {
+  const tok = Math.max(0, team.tokens); // negative tokens = no penalty
+  const pct = tok * TOKEN_PENALTY_PCT;
+  return Math.floor(team.assets * pct / 100);
+}
+
+// ==================== RENDER ====================
+function renderAll() {
+  renderHeader();
+  renderPhase();
+  renderBubble();
+  renderTeams();
+  renderTimer();
+  renderRegBtns();
+  pushBroadcastState();
+  saveToStorage();
+  broadcastGameState();
+}
+
+function renderHeader() {
+  document.getElementById('h-round').textContent = S.round;
+  document.getElementById('h-phase').textContent = ['交渉','投資','ルーレット','結果'][S.phase];
+  document.getElementById('h-bubble').textContent = S.bubbleIndex;
+  document.getElementById('h-state').textContent = bubbleActive() ? '🟡 バブル発生中' : '🔵 休眠中';
+  document.getElementById('h-state').style.color = bubbleActive() ? 'var(--gold)' : 'var(--dim)';
+  const cc = document.getElementById('h-collapses');
+  cc.textContent = `${S.marketCollapseCount} / 2`;
+  cc.style.color = S.marketCollapseCount >= 1 ? 'var(--red)' : 'var(--dim)';
+}
+
+function renderPhase() {
+  document.getElementById('phase-label').textContent = PHASES[S.phase] || '完了';
+  const bar = document.getElementById('phase-bar');
+  bar.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    const d = document.createElement('div');
+    d.className = 'ps' + (i < S.phase ? ' done' : i === S.phase ? ' cur' : '');
+    bar.appendChild(d);
+  }
+}
+
+function renderBubble() {
+  const idx = S.bubbleIndex;
+  const prob = collapseProb();
+  const active = bubbleActive();
+  const pct = Math.min(100, (Math.max(0,idx) / 125) * 100);
+
+  let color = 'var(--dim)';
+  if (active) color = idx >= 80 ? 'var(--red)' : idx >= 50 ? 'var(--gold)' : 'var(--green)';
+
+  document.getElementById('bi-num').textContent = idx;
+  document.getElementById('bi-num').style.color = color;
+  document.getElementById('bi-prob').textContent = prob + '%';
+  document.getElementById('bi-fill').style.width = pct + '%';
+  document.getElementById('bi-fill').style.background = color;
+  document.getElementById('admin-prob-disp').textContent = prob + '%';
+
+  const badge = document.getElementById('bubble-state-badge');
+  const note  = document.getElementById('threshold-note');
+  if (active) {
+    badge.textContent = '🟡 バブル発生中（指数>30）';
+    badge.className = 'bubble-state active';
+    note.textContent = `🟡 バブル発生中！崩壊確率 ${prob}%。ルーレットを引いてください。`;
+    note.className = 'threshold-note active';
+  } else {
+    badge.textContent = '🔵 バブル休眠中（指数≤30）';
+    badge.className = 'bubble-state dormant';
+    note.textContent = '🔵 バブル指数が30以下のため、崩壊は発生しません。ルーレットも引く必要はありません。';
+    note.className = 'threshold-note';
+  }
+
+  document.getElementById('spin-btn').disabled = !active;
+  drawAdminRoulette();
+}
+
+function renderTeams() {
+  cloudScheduleSave();
+  renderBulkTable();
+  const grid = document.getElementById('teams-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  S.teams.forEach((t, i) => {
+    const inv = INVESTMENTS.find(x => x.key === t.choice);
+    const d = document.createElement('div');
+    d.className = 'tc' + (t.collapsedCount > 0 ? ' had-collapse' : '');
+    d.onclick = () => openModal(i);
+    const tokStr = t.tokens >= 0 ? `+${t.tokens}` : `${t.tokens}`;
+    d.innerHTML = `
+      <div class="tn">${escapeHTML(t.name)}</div>
+      <div class="ta">${t.assets}<span>P</span></div>
+      <div class="tt">${tokStr}<span> tok</span></div>
+      <div class="tchoice ch-${t.choice||'none'}">${inv ? inv.icon+' '+inv.name : '未選択'}</div>
+      ${t.collapsedCount > 0 ? `<div style="font-size:8px;color:var(--red);margin-top:2px">崩壊${t.collapsedCount}回</div>` : ''}
+    `;
+    grid.appendChild(d);
+  });
+}
+
+function renderTimer() {
+  const m = Math.floor(S.timer/60), s = S.timer%60;
+  const el = document.getElementById('timer-disp');
+  el.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+  el.className = 'timer-num' + (S.timer <= 30 ? ' urgent' : '');
+}
+
+function renderRegBtns() {
+  const lb = document.getElementById('reg-lever-btn');
+  const sb = document.getElementById('reg-stock-btn');
+  lb.className = 'rab' + (S.regs.banLever ? ' reg-active' : '');
+  sb.className = 'rab' + (S.regs.halfStock ? ' reg-active' : '');
+  document.getElementById('reg-lever-lbl').textContent = S.regs.banLever ? '✅ レバレッジ禁止（有効中）' : 'レバレッジ投資を禁止';
+  document.getElementById('reg-stock-lbl').textContent = S.regs.halfStock ? '✅株式制限（有効中）' : '株式投資を制限（効果半減）';
+  const bb = document.getElementById('cb-bailout-btn');
+  bb.disabled = cbBailoutUsed;
+  document.getElementById('cb-used-lbl').textContent = cbBailoutUsed ? '（使用済み）' : '';
+}
+
+// ==================== PHASE ====================
+function nextPhase() {
+  if (S.gameEnded) return;
+  if (S.phase < 3) { S.phase++; addLog(`フェーズ: ${PHASES[S.phase]}`); }
+  else endRound();
+  renderAll();
+}
+function prevPhase() { if (S.phase > 0) { S.phase--; renderAll(); } }
+
+function endRound() {
+  if (S.round >= MAX_ROUNDS) {
+    showWin(false); // 6 rounds normal end
+  } else {
+    S.round++; S.phase = 0; S.timer = 180;
+    S.teams.forEach(t => t.choice = null);
+    addLog(`ラウンド ${S.round} 開始`, 'good');
+    renderAll();
+  }
+}
+
+// ==================== INVEST ====================
+let modalTeamIdx = null;
+function openModal(i) {
+  modalTeamIdx = i;
+  const t = S.teams[i];
+  document.getElementById('modal-team-name').textContent = t.name;
+  document.getElementById('modal-team-status').textContent =
+    `資産: ${t.assets}P ／ トークン: ${t.tokens >= 0 ? '+'+t.tokens : t.tokens} ／ 崩壊時ペナルティ: 現トークン×10%`;
+  const btns = document.getElementById('modal-inv-btns');
+  btns.innerHTML = '';
+  INVESTMENTS.forEach(inv => {
+    const banned = inv.key === 'lever' && S.regs.banLever;
+    const btn = document.createElement('button');
+    btn.className = 'inv-btn' + (t.choice === inv.key ? ' chosen' : '');
+    btn.disabled = banned;
+    const tokLabel = inv.tok > 0 ? `+${inv.tok}tok` : inv.tok < 0 ? `${inv.tok}tok` : '±0tok';
+    btn.innerHTML = `
+      <div class="inv-icon">${inv.icon}</div>
+      <div class="inv-name">${inv.name}</div>
+      <div class="inv-desc">${inv.desc}</div>
+      <div class="inv-eff" style="color:${inv.color}">
+        ${inv.pts>=0?'+':''}${inv.pts}P &nbsp; 指数${inv.bub>=0?'+':''}${inv.bub}
+        <span class="token-badge">${tokLabel}</span>
+        ${S.regs.halfStock && inv.key==='stock' ? '<br><small style="color:var(--dim)">（規制中 効果50%）</small>' : ''}
+        ${banned ? '<br><small style="color:var(--red)">⛔ 禁止中</small>' : ''}
+      </div>
+    `;
+    btn.onclick = () => {
+      S.teams[modalTeamIdx].choice = inv.key;
+      closeModal(); renderTeams();
+      addLog(`${t.name}: ${inv.icon}${inv.name} を選択（予定トークン${tokLabel}）`);
+    };
+    btns.appendChild(btn);
+  });
+  document.getElementById('invest-modal').style.display = 'flex';
+}
+function closeModal() { document.getElementById('invest-modal').style.display = 'none'; }
+
+function applyAll() {
+  if (S.gameEnded || S.appliedRound === S.round) { addLog('このラウンドは適用済みです', 'warn'); return; }
+  if (S.teams.some(t => !t.choice || (t.choice === 'lever' && S.regs.banLever))) {
+    alert('全チームの有効な投資先を選択してください。'); return;
+  }
+  S.appliedRound = S.round;
+  S.phase = 2;
+  let delta = 0;
+  S.teams.forEach(t => {
+    if (!t.choice) return;
+    const inv = INVESTMENTS.find(x => x.key === t.choice);
+    let pts = inv.pts, bub = inv.bub, tok = inv.tok;
+    if (S.regs.halfStock && t.choice === 'stock') { pts = Math.floor(pts/2); bub = Math.floor(bub/2); tok = Math.floor(tok/2) || tok; }
+    t.assets += pts;
+    t.tokens += tok;
+    delta += bub;
+  });
+  S.bubbleIndex = Math.max(0, S.bubbleIndex + delta);
+  addLog(`投資適用: 指数${delta>=0?'+':''}${delta} → ${S.bubbleIndex}`, delta > 5 ? 'warn' : '');
+  renderAll();
+}
+function resetChoices() { S.teams.forEach(t => t.choice = null); renderTeams(); }
+
+let bulkViewMode = true; // true=一括テーブル, false=カード
+
+function toggleBulkView() {
+  bulkViewMode = !bulkViewMode;
+  document.getElementById('bulk-view').style.display = bulkViewMode ? '' : 'none';
+  document.getElementById('card-view').style.display = bulkViewMode ? 'none' : '';
+  renderTeams();
+}
+
+function setAllChoice(key) {
+  S.teams.forEach(t => {
+    if (key === 'lever' && S.regs.banLever) return;
+    t.choice = key;
+  });
+  renderTeams();
+}
+
+function setBulkChoice(teamIdx, key) {
+  cloudScheduleSave();
+  S.teams[teamIdx].choice = key;
+  renderBulkTable();
+}
+
+function renderBulkTable() {
+  const tbl = document.getElementById('bulk-table');
+  if (!tbl) return;
+  const inv = INVESTMENTS;
+  tbl.innerHTML = '<tr><th>チーム</th><th>資産</th><th>tok</th>' +
+    inv.map(i => `<th>${i.icon}</th>`).join('') + '</tr>';
+  S.teams.forEach((t, ti) => {
+    const tr = document.createElement('tr');
+    let cells = `<td style="font-weight:700;color:var(--text)">${escapeHTML(t.name)}</td>
+      <td style="font-family:'Bebas Neue',cursive;font-size:15px;color:var(--gold)">${t.assets}P</td>
+      <td style="font-family:'Bebas Neue',cursive;font-size:13px;color:var(--purple)">${t.tokens>=0?'+':''}${t.tokens}</td>`;
+    inv.forEach(i => {
+      const banned = i.key === 'lever' && S.regs.banLever;
+      const chosen = t.choice === i.key;
+      cells += `<td><button class="bulk-inv-btn ${chosen?'chosen-'+i.key:''}"
+        onclick="setBulkChoice(${ti},'${i.key}')"
+        ${banned ? 'disabled title="禁止中"' : ''}>${i.icon}</button></td>`;
+    });
+    tr.innerHTML = cells;
+    tbl.appendChild(tr);
+  });
+  // update all-lever btn
+  const lb = document.getElementById('bulk-all-lever');
+  if (lb) lb.disabled = S.regs.banLever;
+}
+
+// ==================== INDEX ====================
+function adjustIdx(d) {
+  S.bubbleIndex = Math.max(0, S.bubbleIndex + d);
+  addLog(`指数手動調整: ${d>=0?'+':''}${d} → ${S.bubbleIndex}`, d > 0 ? 'warn' : 'good');
+  renderBubble(); renderHeader(); pushBroadcastState();
+}
+
+// ==================== ROULETTE ====================
+function drawCanvas(id, angle, size) {
+  const canvas = document.getElementById(id);
+  const ctx = canvas.getContext('2d');
+  const cx = size/2, cy = size/2, r = size/2 - 4;
+  const prob = collapseProb();
+  const safeAngle = ((100-prob)/100) * Math.PI * 2;
+
+  ctx.clearRect(0, 0, size, size);
+
+  // Safe zone
+  ctx.beginPath(); ctx.moveTo(cx,cy);
+  ctx.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+safeAngle);
+  ctx.closePath(); ctx.fillStyle='#30c070'; ctx.fill();
+
+  // Burst zone
+  ctx.beginPath(); ctx.moveTo(cx,cy);
+  ctx.arc(cx,cy,r,-Math.PI/2+safeAngle,3*Math.PI/2);
+  ctx.closePath(); ctx.fillStyle='#e03030'; ctx.fill();
+
+  // Needle
+  if (angle !== undefined) {
+    const px = cx + Math.cos(angle-Math.PI/2)*(r*0.65);
+    const py = cy + Math.sin(angle-Math.PI/2)*(r*0.65);
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(px,py);
+    ctx.strokeStyle='white'; ctx.lineWidth=size/44; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx,cy,size/23,0,Math.PI*2);
+    ctx.fillStyle='white'; ctx.fill();
+  }
+
+  ctx.fillStyle='white'; ctx.font=`bold ${size/12}px sans-serif`;
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  if (prob<90) {
+    const ms=-Math.PI/2+safeAngle/2;
+    ctx.fillText('SAFE',cx+Math.cos(ms)*(r*0.55),cy+Math.sin(ms)*(r*0.55));
+  }
+  if (prob>10) {
+    const md=-Math.PI/2+safeAngle+(Math.PI*2-safeAngle)/2;
+    ctx.fillText('BURST',cx+Math.cos(md)*(r*0.48),cy+Math.sin(md)*(r*0.48));
+  }
+
+  // Threshold marker
+  if (!bubbleActive()) {
+    ctx.fillStyle='rgba(255,255,255,0.5)';
+    ctx.font=`${size/11}px sans-serif`;
+    ctx.fillText('休眠中',cx,cy);
+  }
+}
+
+function drawAdminRoulette(a) { drawCanvas('admin-canvas', a, 130); }
+function drawBcRoulette(a)    { drawCanvas('bc-canvas', a, 260); }
+
+function spinRoulette() {
+  if (spinning || !bubbleActive()) return;
+  spinning = true;
+  /* News is shown on the shared room screen. */
+
+  setTimeout(() => { bcSend({type:'SHOW_ROULETTE'}); }, 400);
+
+  document.getElementById('admin-roulette-res').textContent = '🎰 回転中...';
+
+  const prob = collapseProb();
+  const collapse = Math.random()*100 < prob;
+  const totalSpins = (5+Math.random()*4)*Math.PI*2;
+  const duration = 3500;
+  const start = performance.now();
+
+  const safeEnd = (100-prob)/100;
+  const targetFrac = collapse
+    ? safeEnd + Math.random()*(prob/100)
+    : Math.random()*safeEnd;
+  const targetAngle = targetFrac * Math.PI * 2;
+
+  function animate(now) {
+    const t = Math.min((now-start)/duration, 1);
+    const ease = 1-Math.pow(1-t,4);
+    const cur = (totalSpins+targetAngle)*ease % (Math.PI*2);
+    drawAdminRoulette(cur);
+    bcSend({type:'SPIN', angle:cur, prob});
+    if (t < 1) { requestAnimationFrame(animate); return; }
+
+    drawAdminRoulette(targetAngle);
+    bcSend({type:'SPIN', angle:targetAngle, prob});
+    spinning = false;
+
+    if (collapse) {
+      doCollapse();
+    } else {
+      document.getElementById('admin-roulette-res').textContent = '✅ SAFE — 崩壊回避！';
+      document.getElementById('admin-roulette-res').style.color = 'var(--green)';
+      bcSend({type:'SAFE'});
+      addLog('🎰 ルーレット: 安全！崩壊回避', 'good');
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+function doCollapse() {
+  S.marketCollapseCount++;
+  const isGameOver = S.marketCollapseCount >= 2;
+
+  // Apply token penalties
+  const penaltyRows = S.teams.map(t => {
+    const pen = calcPenalty(t);
+    const oldAssets = t.assets;
+    t.assets = Math.max(0, t.assets - pen);
+    t.collapsedCount++;
+    return { name: t.name, oldAssets, pen, newAssets: t.assets, tokens: t.tokens };
+  });
+
+  const collapseLabel = isGameOver ? `💥 バブル崩壊！（${S.marketCollapseCount}回目 — ゲーム終了）` : `💥 バブル崩壊！（${S.marketCollapseCount}回目 — ゲーム継続）`;
+  addLog(collapseLabel, 'danger');
+  penaltyRows.forEach(r => {
+    const pct = Math.max(0, r.tokens) * TOKEN_PENALTY_PCT;
+    addLog(`　${r.name}: ${r.oldAssets}P → ${r.newAssets}P（−${r.pen}P / tok${r.tokens>=0?'+':''}${r.tokens}×${pct}%）`, 'danger');
+  });
+
+  // Build collapse overlay penalty list & update broadcast
+  renderAll(); // update admin teams display
+  document.getElementById('admin-roulette-res').textContent = `💥 BURST — ${S.marketCollapseCount}回目崩壊！`;
+  document.getElementById('admin-roulette-res').style.color = 'var(--red)';
+
+  bcSend({type:'BURST_RES', count:S.marketCollapseCount});
+
+  setTimeout(() => {
+    bcSend({type:'HIDE_ROULETTE'});
+    bcSend({type:'SHOW_BURST', rows:penaltyRows, gameOver:isGameOver});
+    setTimeout(() => {
+      bcSend({type:'HIDE_BURST'});
+      if (isGameOver) {
+        showWin(true);
+      } else {
+        pushBroadcastState();
+        renderAll();
+      }
+    }, 5000);
+  }, 1200);
+}
+
+function dismissRoulette() {
+  bcSend({type:'HIDE_ROULETTE'});
+  renderAll();
+}
+function adminDismissRoulette() { bcSend({type:'HIDE_ROULETTE'}); }
+function adminDismissAnnounce() { bcSend({type:'HIDE_ANNOUNCE'}); }
+
+// ==================== WIN / DEFEAT ====================
+/*
+  Win scenarios:
+  1. 5 rounds normal (no collapse trigger) → rank by assets, winner if assets>=100 AND 5R complete
+  2. Final round collapsed → special: 100P+ teams are winners by collapse rules
+  3. Game ended before R5 (called from defeat path - not used, defeat is separate)
+
+  Defeat: only if game never reached R5 end (not possible in current flow — 
+  actually all paths end at R5. Defeat overlay kept for future use / manual trigger).
+*/
+function showWin(collapseEnded) {
+  S.gameEnded = true;
+  saveToStorage(); broadcastGameState();
+  const sorted = [...S.teams].sort((a,b) => b.assets - a.assets);
+
+  let titleText, subText;
+  if (collapseEnded) {
+    titleText = 'GAME OVER';
+    subText = '2回目のバブル崩壊 — 100P以上が勝者';
+  } else {
+    titleText = 'GAME CLEAR!';
+    subText = `${MAX_ROUNDS}ラウンド完走 — ゲーム終了`;
+  }
+
+  // Broadcast win
+  /* News is shown on the shared room screen. */
+  bcSend({type:'WIN', title:titleText, sub:subText, sorted, collapseEnded});
+
+  // Admin win
+  document.getElementById('admin-win-title').textContent = titleText;
+  document.getElementById('admin-win-title').style.color = collapseEnded ? 'var(--red)' : 'var(--gold)';
+  document.getElementById('admin-win-sub').textContent = subText;
+  let adminHtml = '';
+  sorted.forEach((t,i) => {
+    const isWinner = collapseEnded ? t.assets >= 100 : true;
+    adminHtml += `
+      <div class="end-rank-row">
+        <span style="color:var(--dim)">${medals[i]||i+1}</span>
+        <span style="flex:1">${escapeHTML(t.name)}</span>
+        <span style="color:var(--purple);font-size:11px;margin-right:8px">${t.tokens>=0?'+':''}${t.tokens}tok</span>
+        <span style="color:var(--gold);font-family:'Bebas Neue',cursive;font-size:17px">${t.assets}P</span>
+        <span style="${isWinner?'color:var(--green)':'color:var(--red)'};font-size:10px;margin-left:6px">${isWinner?'✅':'✗'}</span>
+      </div>`;
+  });
+  document.getElementById('admin-win-rankings').innerHTML = adminHtml;
+  document.getElementById('admin-win').classList.add('show');
+  addLog(`🏆 ゲーム終了: ${titleText}`, 'good');
+}
+
+// ==================== ROLE ACTIONS ====================
+function announce(icon, role, title, body, effect, colorVar) {
+  /* News is shown on the shared room screen. */
+  bcSend({type:'ANNOUNCE', icon, role, title, body, effect, color:colorVar});
+}
+
+function cbAction(type) {
+  if (type === 'bailout' && cbBailoutUsed) return;
+  if (type === 'easy') {
+    S.bubbleIndex = Math.max(0, S.bubbleIndex-15);
+    S.teams.forEach(t => t.assets += 10);
+    addLog('🏦 金融緩和: 指数−15 / 全チーム+10P', 'good');
+    announce('🏦','中央銀行からの発表','金融緩和','金利を引き下げます。市場に流動性を供給し、経済活動を促進します。','各チーム +10P ／ バブル指数 −15','var(--green)');
+  } else if (type === 'tight') {
+    S.bubbleIndex = Math.max(0, S.bubbleIndex+20);
+    S.teams.forEach(t => t.assets = Math.max(0, t.assets-10));
+    addLog('🏦 金融引き締め: 指数+20 / 全チーム−10P', 'warn');
+    announce('🏦','中央銀行からの発表','金融引き締め','過熱する市場を冷やすため、金利を引き上げます。借入コストが増加します。','各チーム −10P ／ バブル指数 +20','var(--red)');
+  } else if (type === 'bailout') {
+    cbBailoutUsed = true;
+    S.bubbleIndex = Math.max(0, S.bubbleIndex-30);
+    addLog('🏦 緊急緩和（最終手段）: 指数−30', 'good');
+    announce('🏦','中央銀行 緊急声明','緊急量的緩和','市場安定のため、異例の大規模緩和措置を実施します。これは最終手段です。','バブル指数 −30（この措置は1回限りです）','var(--gold)');
+  }
+  renderAll();
+}
+
+function regAction(type) {
+  if (type === 'ban-lever') {
+    S.regs.banLever = !S.regs.banLever;
+    const on = S.regs.banLever;
+    addLog(`⚖️ レバレッジ投資を${on?'禁止':'解除'}`, 'warn');
+    if (on) announce('⚖️','規制当局からの通達','レバレッジ規制発動','過度なリスクテイクを防ぐため、レバレッジ投資を即時禁止します。','次ラウンドより 🚀 レバレッジ投資は選択不可','var(--red)');
+    else     announce('⚖️','規制当局からの通達','レバレッジ規制解除','レバレッジ投資に関する規制を解除します。','レバレッジ投資が再び選択可能になります','var(--green)');
+  } else if (type === 'ban-stock') {
+    S.regs.halfStock = !S.regs.halfStock;
+    const on = S.regs.halfStock;
+    addLog(`⚖️ 株式投資を${on?'制限':'解除'}`, 'warn');
+    if (on) announce('⚖️','規制当局からの通達','株式取引制限','市場過熱を抑制するため、株式投資の効果を制限します。','次ラウンドより 📈 株式投資の利益・指数効果が50%に','var(--gold)');
+    else     announce('⚖️','規制当局からの通達','株式取引制限解除','株式投資に関する制限措置を解除します。','株式投資が通常の効果に戻ります','var(--green)');
+  } else if (type === 'lift') {
+    S.regs = { banLever: false, halfStock: false };
+    addLog('⚖️ 全規制解除', 'good');
+    announce('⚖️','規制当局からの通達','全規制解除','現在有効なすべての投資規制を撤廃します。市場は完全に自由化されます。','すべての投資制限が解除されました','var(--green)');
+  }
+  renderAll();
+}
+
+function mediaAction(type) {
+  const isFake = Math.random() < 0.35;
+  let title, body, indexDelta;
+
+  if (type === 'boom') {
+    title = '景気絶好調！';
+    body = '専門家が断言。この好景気はまだ続く！今こそ投資の好機！';
+    indexDelta = isFake ? +10 : -5;
+  } else {
+    title = '崩壊迫る！';
+    body = '警告！バブル崩壊の兆候か — 専門家が深刻な懸念を表明。慎重な対応を。';
+    indexDelta = isFake ? -5 : +10;
+  }
+
+  S.bubbleIndex = Math.max(0, S.bubbleIndex + indexDelta);
+  const fakeLabel = isFake ? '📛ガセ' : '✅本物';
+  addLog(`📺「${title}」— ${fakeLabel} / 指数${indexDelta>=0?'+':''}${indexDelta}（管理者のみ）`, 'warn');
+
+  // Broadcast shows only the news, NOT the true/fake status
+  announce('📺', '速報 — メディア', title, body, '', type==='boom' ? 'var(--green)' : 'var(--red)');
+  renderAll();
+}
+
+// ==================== BROADCAST WINDOW ====================
+let bcWin = null;
+
+function openBroadcast() {
+  if (!bcWin || bcWin.closed) {
+    bcWin = window.open('', 'BUBBLE_BROADCAST',
+      'width=1280,height=720,menubar=no,toolbar=no,location=no,status=no,scrollbars=no');
+    if (!bcWin) { alert('配信画面を開くにはポップアップを許可してください。'); return; }
+    bcWin.document.open();
+    bcWin.document.write(buildBroadcastHTML());
+    bcWin.document.close();
+    // 配信ウィンドウのリスナー準備完了を待って複数回push
+    // 職場PCでもブラウザのセキュリティ設定に関わらず確実に届くように
+    let retries = 0;
+    const tryPush = () => {
+      if (!bcWin || bcWin.closed) return;
+      pushBroadcastState();
+      retries++;
+      if (retries < 8) setTimeout(tryPush, 300);
+    };
+    setTimeout(tryPush, 200);
+  } else {
+    pushBroadcastState();
+  }
+}
+
+function closeBroadcast() {
+  if (bcWin && !bcWin.closed) bcWin.close();
+  bcWin = null;
+}
+
+function pushBroadcastState() {
+  if (!bcWin || bcWin.closed) return;
+  bcWin.postMessage({
+    type: 'STATE',
+    round: S.round,
+    maxRounds: MAX_ROUNDS,
+    teams: S.teams.map(t => ({name:t.name, assets:t.assets, tokens:t.tokens, collapsedCount:t.collapsedCount})),
+    marketCollapseCount: S.marketCollapseCount,
+    prob: collapseProb(),
+    active: bubbleActive()
+  }, '*');
+}
+
+function bcSend(msg) { roomBroadcast(msg); }
+
+// 配信ウィンドウからREADY通知を受け取ったら即座に状態をpush
+window.addEventListener('message', function(e) {
+  if (e.data && e.data.type === 'BC_READY') {
+    pushBroadcastState();
+  }
+});
+
+function buildBroadcastHTML() {
+  return `<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="UTF-8">
+<title>BUBBLE — 配信画面</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@400;700;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#05050d;color:#e8e8f0;font-family:'Noto Sans JP',sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.hd{background:rgba(0,0,0,0.6);border-bottom:1px solid rgba(240,192,64,0.25);padding:12px 32px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.logo{font-family:'Bebas Neue',cursive;font-size:30px;color:#f0c040;letter-spacing:6px}
+.rnd{font-family:'Bebas Neue',cursive;font-size:26px;letter-spacing:3px}
+.bs{font-size:11px;letter-spacing:2px;padding:4px 12px;border-radius:20px}
+.bs.dormant{background:rgba(112,112,160,0.2);color:#7070a0}
+.bs.active{background:rgba(240,192,64,0.2);color:#f0c040}
+#warn{display:none;font-size:11px;letter-spacing:2px;padding:4px 12px;border-radius:20px;background:rgba(224,48,48,0.2);color:#e03030}
+.content{flex:1;display:flex;flex-direction:column;padding:18px 32px 24px;position:relative;overflow:hidden}
+.sub{font-size:10px;letter-spacing:3px;color:#7070a0;text-align:center;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;flex:1}
+.tc{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;gap:3px}
+.tc.bust{border-color:rgba(224,48,48,0.35);background:rgba(224,48,48,0.05)}
+.tn{font-family:'Bebas Neue',cursive;font-size:36px;letter-spacing:4px;color:#40c0e0}
+.ta{font-family:'Bebas Neue',cursive;font-size:88px;color:#f0c040;line-height:1}
+.tpu{font-size:20px;color:#7070a0;font-family:'Noto Sans JP',sans-serif}
+.tt{font-family:'Bebas Neue',cursive;font-size:38px;color:#a060e0;line-height:1}
+.tp{font-size:13px;color:rgba(160,96,224,0.6)}
+/* overlays */
+.ov{display:none;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:36px}
+.ov.show{display:flex}
+#ov-ann{background:rgba(5,5,13,0.95);z-index:10}
+#ov-rlt{background:rgba(5,5,13,0.97);z-index:11}
+#ov-burst{background:rgba(5,5,13,0.98);z-index:12}
+#ov-win{background:rgba(5,5,13,0.98);z-index:12}
+.ann-ico{font-size:68px;margin-bottom:10px}
+.ann-role{font-family:'Bebas Neue',cursive;font-size:17px;letter-spacing:4px;color:#7070a0;margin-bottom:5px}
+.ann-ttl{font-family:'Bebas Neue',cursive;font-size:54px;letter-spacing:4px;line-height:1;margin-bottom:12px}
+.ann-body{font-size:19px;line-height:1.7;max-width:620px}
+.ann-eff{margin-top:14px;font-size:13px;color:#7070a0}
+.ann-btn{margin-top:24px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#fff;border-radius:7px;padding:9px 22px;font-family:'Noto Sans JP',sans-serif;font-size:12px;cursor:pointer}
+.rlt-ttl{font-family:'Bebas Neue',cursive;font-size:40px;letter-spacing:6px;color:#f0c040;margin-bottom:18px}
+.rlt-wheel{width:260px;height:260px;position:relative;margin:0 auto 14px}
+.rlt-canvas{width:100%;height:100%;border-radius:50%;border:3px solid #2a2a40}
+.rlt-ptr{position:absolute;top:-14px;left:50%;transform:translateX(-50%);border-left:11px solid transparent;border-right:11px solid transparent;border-top:22px solid #f0c040}
+.rlt-res{font-family:'Bebas Neue',cursive;font-size:34px;min-height:42px;letter-spacing:4px}
+.rlt-btn{display:none;margin-top:14px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#fff;border-radius:7px;padding:9px 22px;font-family:'Noto Sans JP',sans-serif;font-size:12px;cursor:pointer}
+.burst-ttl{font-family:'Bebas Neue',cursive;font-size:110px;color:#e03030;letter-spacing:12px;animation:glitch .4s infinite alternate}
+@keyframes glitch{from{text-shadow:0 0 40px rgba(224,48,48,.8),-3px 0 rgba(48,192,112,.5)}to{text-shadow:0 0 80px rgba(224,48,48,1),3px 0 rgba(48,128,224,.5)}}
+.burst-sub{font-family:'Bebas Neue',cursive;font-size:24px;letter-spacing:6px;margin:6px 0 14px}
+.burst-desc{font-size:15px;color:#7070a0;max-width:480px;line-height:1.7}
+.pen-list{margin-top:14px;display:flex;flex-direction:column;gap:7px;min-width:340px}
+.pen-row{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:8px;padding:9px 16px;font-size:14px}
+.pen-num{color:#e03030;font-family:'Bebas Neue',cursive;font-size:19px}
+.ibg{font-family:'Bebas Neue',cursive;font-size:17px;color:rgba(240,192,64,0.35);letter-spacing:4px;margin-top:18px}
+.win-ttl{font-family:'Bebas Neue',cursive;font-size:86px;letter-spacing:10px;text-shadow:0 0 60px rgba(240,192,64,.6)}
+.win-sub{font-family:'Bebas Neue',cursive;font-size:20px;color:#7070a0;letter-spacing:4px;margin:6px 0 22px}
+.ranks{display:flex;flex-direction:column;gap:7px;min-width:380px}
+.rank-row{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:9px 16px}
+.rank-row.r1{border-color:#f0c040;background:rgba(240,192,64,0.08)}
+.rpos{font-family:'Bebas Neue',cursive;font-size:24px;color:#7070a0;width:26px}
+.rname{flex:1;font-size:14px;text-align:left}
+.rpts{font-family:'Bebas Neue',cursive;font-size:26px;color:#f0c040}
+.rtok{font-family:'Bebas Neue',cursive;font-size:16px;color:#a060e0;margin-left:8px}
+.wb{font-size:10px;color:#30c070;background:rgba(48,192,112,0.15);padding:2px 6px;border-radius:4px}
+.lb{font-size:10px;color:#e03030;background:rgba(224,48,48,0.1);padding:2px 6px;border-radius:4px}
+@keyframes pulse{from{opacity:1}to{opacity:0.4}}
+</style>
+</head>
+<body>
+<div class="hd">
+  <div class="logo">BUBBLE</div>
+  <div style="display:flex;align-items:center;gap:14px">
+    <div class="rnd">ROUND <span id="rnd">1</span> / <span id="max-rnd">6</span></div>
+    <div class="bs dormant" id="bst">🔵 バブル休眠中</div>
+    <div id="warn">⚠ 崩壊1回目 — 次で終了</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:16px">
+    <div id="bc-timer" style="font-family:'Bebas Neue',cursive;font-size:36px;color:#f0c040;letter-spacing:2px;display:none">3:00</div>
+    <div style="font-size:11px;color:#7070a0;letter-spacing:1px">配信画面</div>
+  </div>
+</div>
+<div class="content">
+  <div class="sub">— 現在の資産・トークン状況 —</div>
+  <div class="grid" id="grid"></div>
+  <!-- Announce overlay -->
+  <div class="ov" id="ov-ann">
+    <div class="ann-ico" id="ann-ico"></div>
+    <div class="ann-role" id="ann-role"></div>
+    <div class="ann-ttl" id="ann-ttl"></div>
+    <div class="ann-body" id="ann-body"></div>
+    <div class="ann-eff" id="ann-eff"></div>
+    <button class="ann-btn" onclick="document.getElementById('ov-ann').classList.remove('show')">閉じる</button>
+  </div>
+  <!-- Roulette overlay -->
+  <div class="ov" id="ov-rlt">
+    <div class="rlt-ttl">— 崩壊ルーレット —</div>
+    <div class="rlt-wheel">
+      <canvas class="rlt-canvas" id="rlt-cv" width="260" height="260"></canvas>
+      <div class="rlt-ptr"></div>
+    </div>
+    <div class="rlt-res" id="rlt-res">🎰 回転中...</div>
+    <button class="rlt-btn" id="rlt-btn" onclick="document.getElementById('ov-rlt').classList.remove('show')">閉じる</button>
+  </div>
+  <!-- Burst overlay -->
+  <div class="ov" id="ov-burst">
+    <div class="burst-ttl">BURST</div>
+    <div class="burst-sub" id="burst-sub">— バブル崩壊 —</div>
+    <div class="burst-desc">トークン保有量に応じて資産が減少します。<br>ペナルティ = トークン数 × 10%</div>
+    <div class="pen-list" id="pen-list"></div>
+    <div class="ibg">I'LL BE GONE — YOU'LL BE GONE</div>
+  </div>
+  <!-- Win overlay -->
+  <div class="ov" id="ov-win">
+    <div class="win-ttl" id="win-ttl" style="color:#f0c040">GAME CLEAR!</div>
+    <div class="win-sub" id="win-sub"></div>
+    <div class="ranks" id="ranks"></div>
+  </div>
+</div>
+${'<scr'+'ipt>'}
+const TK = 10;
+// ロード完了を親ウィンドウに通知
+if (window.opener) {
+  const notifyReady = () => window.opener.postMessage({type:'BC_READY'}, '*');
+  if (document.readyState === 'complete') notifyReady();
+  else window.addEventListener('load', notifyReady);
+  // 念のため複数回通知
+  setTimeout(notifyReady, 100);
+  setTimeout(notifyReady, 400);
+  setTimeout(notifyReady, 800);
+}
+
+window.addEventListener('message', function(e) {
+  const m = e.data;
+  if (!m || !m.type) return;
+  if (m.type === 'STATE') { renderState(m); return; }
+  if (m.type === 'SPIN')  { spinFrame(m.angle, m.prob); return; }
+  if (m.type === 'SHOW_ROULETTE') { document.getElementById('ov-rlt').classList.add('show'); document.getElementById('rlt-res').textContent='🎰 回転中...'; document.getElementById('rlt-btn').style.display='none'; return; }
+  if (m.type === 'HIDE_ROULETTE') { document.getElementById('ov-rlt').classList.remove('show'); return; }
+  if (m.type === 'SAFE')  { document.getElementById('rlt-res').textContent='✅ SAFE — 崩壊回避！'; document.getElementById('rlt-res').style.color='#30c070'; document.getElementById('rlt-btn').style.display='inline-block'; return; }
+  if (m.type === 'BURST_RES') { document.getElementById('rlt-res').textContent='💥 BURST — '+m.count+'回目崩壊！'; document.getElementById('rlt-res').style.color='#e03030'; return; }
+  if (m.type === 'SHOW_BURST') { showBurst(m.rows, m.gameOver); return; }
+  if (m.type === 'HIDE_BURST') { document.getElementById('ov-burst').classList.remove('show'); return; }
+  if (m.type === 'ANNOUNCE') { showAnnounce(m.icon,m.role,m.title,m.body,m.effect,m.color); return; }
+  if (m.type === 'WIN') { showWin(m.title, m.sub, m.sorted, m.collapseEnded); return; }
+  if (m.type === 'TIMER') {
+    const el = document.getElementById('bc-timer');
+    if (!el) return;
+    if (m.t <= 0) { el.style.display='none'; return; }
+    el.style.display = 'block';
+    const mm = Math.floor(m.t/60), ss = String(m.t%60).padStart(2,'0');
+    el.textContent = mm+':'+ss;
+    el.style.color = m.t <= 30 ? '#e03030' : '#f0c040';
+    el.style.animation = m.t <= 30 ? 'pulse .5s infinite alternate' : 'none';
+    return;
+  }
+  if (m.type === 'HIDE_ANNOUNCE') { document.getElementById('ov-ann').classList.remove('show'); return; }
+});
+
+function escapeHTML(value) { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function renderState(m) {
+  document.getElementById('rnd').textContent = m.round;
+  const mrEl = document.getElementById('max-rnd'); if (mrEl && m.maxRounds) mrEl.textContent = m.maxRounds;
+  const bst = document.getElementById('bst');
+  if (m.active) { bst.textContent='🟡 バブル発生中'; bst.className='bs active'; }
+  else          { bst.textContent='🔵 バブル休眠中'; bst.className='bs dormant'; }
+  document.getElementById('warn').style.display = m.marketCollapseCount >= 1 ? 'inline-block' : 'none';
+  const g = document.getElementById('grid');
+  g.innerHTML = '';
+  m.teams.forEach(t => {
+    const d = document.createElement('div');
+    d.className = 'tc' + (t.collapsedCount > 0 ? ' bust' : '');
+    const tok = t.tokens >= 0 ? '+'+t.tokens : String(t.tokens);
+    const pen = Math.floor(t.assets * Math.max(0,t.tokens) * TK / 100);
+    d.innerHTML = '<div class="tn">'+escapeHTML(t.name)+'</div>'+
+      '<div class="ta">'+t.assets+'<span class="tpu">P</span></div>'+
+      '<div class="tt">'+tok+'<span style="font-size:12px;color:#7070a0;font-family:sans-serif"> tok</span></div>'+
+      (m.active && t.tokens > 0 ? '<div class="tp">崩壊時 −'+pen+'P</div>' : '');
+    g.appendChild(d);
+  });
+  drawWheel(undefined, m.prob);
+}
+
+function spinFrame(angle, prob) {
+  drawWheel(angle, prob);
+}
+
+function drawWheel(angle, prob) {
+  const cv = document.getElementById('rlt-cv');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const S=260, cx=S/2, cy=S/2, r=S/2-4;
+  const p = prob || 0;
+  const sa = ((100-p)/100)*Math.PI*2;
+  ctx.clearRect(0,0,S,S);
+  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+sa); ctx.closePath(); ctx.fillStyle='#30c070'; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,-Math.PI/2+sa,3*Math.PI/2); ctx.closePath(); ctx.fillStyle='#e03030'; ctx.fill();
+  if (angle !== undefined) {
+    const px=cx+Math.cos(angle-Math.PI/2)*(r*.65), py=cy+Math.sin(angle-Math.PI/2)*(r*.65);
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(px,py); ctx.strokeStyle='#fff'; ctx.lineWidth=6; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx,cy,11,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
+  }
+  ctx.fillStyle='#fff'; ctx.font='bold 20px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  if (p<90){const ms=-Math.PI/2+sa/2; ctx.fillText('SAFE',cx+Math.cos(ms)*(r*.55),cy+Math.sin(ms)*(r*.55));}
+  if (p>10){const md=-Math.PI/2+sa+(Math.PI*2-sa)/2; ctx.fillText('BURST',cx+Math.cos(md)*(r*.48),cy+Math.sin(md)*(r*.48));}
+  if (p===0){ctx.fillStyle='rgba(255,255,255,.5)'; ctx.font='18px sans-serif'; ctx.fillText('休眠中',cx,cy);}
+}
+
+function showAnnounce(icon,role,title,body,effect,color) {
+  document.getElementById('ann-ico').textContent = icon;
+  document.getElementById('ann-role').textContent = role;
+  const t = document.getElementById('ann-ttl');
+  t.textContent = title; t.style.color = color||'#f0c040';
+  document.getElementById('ann-body').textContent = body;
+  document.getElementById('ann-eff').textContent = effect||'';
+  document.getElementById('ov-ann').classList.add('show');
+}
+
+function showBurst(rows, gameOver) {
+  document.getElementById('burst-sub').textContent = gameOver ? '— 2回目の崩壊 — ゲーム終了 —' : '— 1回目の崩壊 — ゲーム継続 —';
+  document.getElementById('burst-sub').style.color = gameOver ? '#e03030' : '#f0c040';
+  const list = document.getElementById('pen-list');
+  list.innerHTML = '';
+  rows.forEach(r => {
+    const pct = Math.max(0,r.tokens)*TK;
+    const d = document.createElement('div');
+    d.className = 'pen-row';
+    d.innerHTML = '<span>'+escapeHTML(r.name)+'</span>'+
+      '<span style="color:#a060e0;font-size:13px">tok:'+(r.tokens>=0?'+':'')+r.tokens+' × '+pct+'%</span>'+
+      '<span class="pen-num">'+r.oldAssets+'→'+r.newAssets+'P</span>';
+    list.appendChild(d);
+  });
+  document.getElementById('ov-burst').classList.add('show');
+}
+
+function showWin(title, sub, sorted, collapseEnded) {
+  const el = document.getElementById('win-ttl');
+  el.textContent = title;
+  el.style.color = collapseEnded ? '#e03030' : '#f0c040';
+  document.getElementById('win-sub').textContent = sub;
+  const medals = ['🥇','🥈','🥉'];
+  let h = '';
+  sorted.forEach((t,i) => {
+    const win = collapseEnded ? t.assets>=100 : true;
+    h += '<div class="rank-row'+(i===0&&win?' r1':'')+'">' +
+      '<div class="rpos">'+(medals[i]||i+1)+'</div>' +
+      '<div class="rname">'+escapeHTML(t.name)+' <span class="'+(win?'wb':'lb')+'">'+(win?'WINNER':'DEFEAT')+'</span></div>' +
+      '<div class="rpts">'+t.assets+'P</div>' +
+      '<div class="rtok">'+(t.tokens>=0?'+':'')+t.tokens+'tok</div></div>';
+  });
+  document.getElementById('ranks').innerHTML = h;
+  document.getElementById('ov-win').classList.add('show');
+}
+<\/script>
+</body></html>`;
+}
+
+
+// ==================== TIMER ====================
+function toggleTimer() {
+  if (S.timerRunning) {
+    clearInterval(timerInterval); S.timerRunning = false;
+    document.getElementById('timer-btn').textContent = '▶ 再開';
+    bcSend({type:'TIMER', t:S.timer, running:false});
+  } else {
+    S.timerRunning = true;
+    document.getElementById('timer-btn').textContent = '⏸ 一時停止';
+    timerInterval = setInterval(() => {
+      S.timer--;
+      renderTimer();
+      bcSend({type:'TIMER', t:S.timer, running:true});
+      if (S.timer <= 0) {
+        clearInterval(timerInterval); S.timerRunning = false;
+        document.getElementById('timer-btn').textContent = '▶ スタート';
+        addLog('⏰ 交渉タイム終了！', 'warn');
+        bcSend({type:'TIMER', t:0, running:false});
+      }
+    }, 1000);
+  }
+}
+function setTimer(secs) {
+  clearInterval(timerInterval); S.timerRunning = false;
+  S.timer = secs; S.timerPreset = secs;
+  document.getElementById('timer-btn').textContent = '▶ スタート';
+  // highlight active preset button
+  [60,180,300].forEach(s => {
+    const el = document.querySelector(`.btn[onclick="setTimer(${s})"]`);
+    if (el) { el.style.borderColor = s===secs ? 'var(--gold)' : ''; el.style.color = s===secs ? 'var(--gold)' : ''; }
+  });
+  renderTimer();
+  bcSend({type:'TIMER', t:S.timer, running:false});
+}
+function resetTimer() { setTimer(S.timerPreset||180); }
+
+// ==================== LOG ====================
+function addLog(text, type) {
+  const el = Math.floor((Date.now()-startTime)/1000);
+  const m = Math.floor(el/60), s = el%60;
+  const time = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+  const list = document.getElementById('log-list');
+  const item = document.createElement('div');
+  item.className = 'log-item';
+  item.innerHTML = `<span class="log-t">${time}</span><span class="log-m ${type||''}">${text}</span>`;
+  list.insertBefore(item, list.firstChild);
+}
+
+// ==================== RESET ====================
+function resetGame() {
+  ['admin-defeat','admin-win'].forEach(id => document.getElementById(id).classList.remove('show'));
+  closeBroadcast();
+  initState(); renderAll();
+  drawAdminRoulette();
+  addLog(`ゲームリセット (${setupConfig.teamCount}チーム / ${MAX_ROUNDS}R)`, 'good');
+}
+
+function openSetup() {
+  // Restore setup UI state
+  selectTeamCount(setupConfig.teamCount);
+  selectRounds(setupConfig.rounds);
+  // Restore names
+  const inputs = document.querySelectorAll('.team-name-input');
+  inputs.forEach((el,i) => { if (setupConfig.teamNames[i]) el.value = setupConfig.teamNames[i]; });
+  document.getElementById('setup-modal').style.display = 'flex';
+}
+
+// ==================== TEAM CHANNEL ====================
+function broadcastGameState() { cloudScheduleSave(); }
+
+// ==================== TEAM VIEW ====================
+let tvTeamId = -1;
+let tvSelectedChoice = null;
+let tvChannel = null;
+
+function renderTeamView(state) {
+  if (tvLastWindow !== state.window) { tvSelectedChoice = null; tvLastWindow = state.window; }
+  tvState = state;
+  const t = state.teams[tvTeamId];
+  if (!t) return;
+  document.getElementById('tv-team-name').textContent = t.name;
+  document.getElementById('tv-round-info').textContent = `ROUND ${state.round} / ${state.maxRounds||6}`;
+  document.getElementById('tv-assets').textContent = t.assets;
+  document.getElementById('tv-tokens').textContent = (t.tokens >= 0 ? '+' : '') + t.tokens;
+  document.getElementById('tv-bubble').textContent = state.bubbleActive ? '🟡発生中' : '🔵休眠中';
+  const regEl = document.getElementById('tv-regulation');
+  const regs = [];
+  if (state.regs.banLever) regs.push('🚀 レバレッジ禁止中');
+  if (state.regs.halfStock) regs.push('📈 株式効果50%');
+  if (regs.length) { regEl.textContent = '⚖️ 規制: ' + regs.join(' / '); regEl.style.display = 'block'; }
+  else regEl.style.display = 'none';
+  const isInvestPhase = !state.gameEnded && !state.applied && (state.phase === 0 || state.phase === 1);
+  document.getElementById('tv-phase-notice').style.display = isInvestPhase ? 'none' : 'block';
+  document.getElementById('tv-invest-area').style.display = isInvestPhase ? 'block' : 'none';
+  if (!isInvestPhase) {
+    const names = ['① 交渉フェーズ中','② 投資選択フェーズ','③ 崩壊ルーレット中','④ 結果確認中'];
+    document.getElementById('tv-phase-text').textContent = state.gameEnded ? 'ゲーム終了。下の最終ランキングを確認してください。' : state.applied ? '投資確定済みです。次のラウンドをお待ちください。' : names[state.phase] || 'お待ちください';
+    return;
+  }
+  const grid = document.getElementById('tv-inv-grid');
+  grid.innerHTML = '';
+  const invs = [
+    {key:'real',  icon:'🏠', name:'実物投資',    pts:'+10P', detail:'低リスク確定<br>指数+1 / tok±0', color:'var(--green)'},
+    {key:'stock', icon:'📈', name:'株式投資',    pts:'+20P', detail:'中リスク<br>指数+3 / tok+1',     color:'var(--blue)'},
+    {key:'lever', icon:'🚀', name:'レバレッジ',  pts:'+40P', detail:'高リスク高リターン<br>指数+7 / tok+2', color:'var(--gold)'},
+    {key:'short', icon:'🛡️', name:'空売り・現金', pts:'−5P',  detail:'リスク回避<br>指数-2 / tok-1',  color:'var(--purple)'},
+  ];
+  invs.forEach(inv => {
+    const banned = inv.key === 'lever' && state.regs.banLever;
+    const isSel  = tvSelectedChoice === inv.key || (!tvSelectedChoice && t.choice === inv.key);
+    const card = document.createElement('div');
+    card.className = `team-inv-card${isSel ? ' selected sel-'+inv.key : ''}${banned ? ' disabled' : ''}`;
+    card.innerHTML = `<div class="team-inv-icon">${inv.icon}</div>
+      <div class="team-inv-name">${inv.name}</div>
+      <div class="team-inv-pts" style="color:${inv.color}">${inv.pts}</div>
+      <div class="team-inv-detail">${inv.detail}${state.regs.halfStock&&inv.key==='stock'?'<br><span style="color:var(--gold)">（規制中50%）</span>':''}</div>
+      ${banned ? '<div style="color:var(--red);font-size:11px;margin-top:4px">⛔ 禁止中</div>' : ''}`;
+    if (!banned) card.onclick = () => tvSelectChoice(inv.key);
+    grid.appendChild(card);
+  });
+  updateConfirmBtn(t.choice);
+}
+
+function tvSelectChoice(key) {
+  tvSelectedChoice = key;
+  document.querySelectorAll('.team-inv-card').forEach(c => {
+    c.className = c.className.replace(/ selected sel-\w+/, '');
+  });
+  const keys = ['real','stock','lever','short'];
+  const cards = document.querySelectorAll('.team-inv-card');
+  const idx = keys.indexOf(key);
+  if (idx >= 0 && cards[idx]) cards[idx].classList.add('selected', 'sel-'+key);
+  updateConfirmBtn(key);
+}
+
+function updateConfirmBtn(choice) {
+  const btn = document.getElementById('tv-confirm-btn');
+  btn.disabled = tvSending || !cloudConnected || !isCaptain();
+  const names = {real:'🏠 実物投資', stock:'📈 株式投資', lever:'🚀 レバレッジ', short:'🛡️ 空売り・現金'};
+  const sel = tvSelectedChoice || choice;
+  if (sel) {
+    btn.className = 'team-confirm-btn ready';
+    btn.textContent = `✅ ${names[sel]} で確定`;
+  } else {
+    btn.className = 'team-confirm-btn waiting';
+    btn.textContent = '選択してください';
+  }
+}
+
+
+
+// Named-room lobby. URLs contain neither room IDs nor team credentials.
+let cloud=null,cloudRoom='',roomName='',memberName='',teamMode=true,cloudReady=false,cloudConnected=false;
+let cloudDirty=false,cloudSaving=false,cloudTimer=null,roomWindow='',windowSignature='',adminLease=null;
+let tvState=null,tvLastWindow=null,tvSending=false,roomStarted=false,roomEvent=null;
+let members={},captains={},stops=[],entering=false,saveTicker=null;
+const ROOM_SESSION='bubble_named_room_v1';
+function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function cloudStatus(text,error=false){const el=document.getElementById('cloud-status');el.textContent=text;el.style.color=error?'var(--red)':'var(--green)';}
+function cloudFailure(error){console.error(error);const map={
+ 'auth/configuration-not-found':'FirebaseでAuthenticationを開始し、「匿名」を有効にしてください。',
+ 'auth/operation-not-allowed':'Firebase Authenticationのログイン方法「匿名」を有効にしてください。',
+ 'PERMISSION_DENIED':'アクセスできません。新しいルーム版のデータベースルールが公開済みか確認してください。',
+ 'permission_denied':'アクセスできません。ルーム版のデータベースルールを確認してください。'
+ };const message=map[error.code]||error.message||'接続に失敗しました。';cloudStatus(message,true);document.getElementById('lobby-message').textContent=message;return message;}
+function normalizedRoom(value){return value.normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('ja');}
+async function roomID(value){const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(normalizedRoom(value)));return [...new Uint8Array(bytes)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+function isCaptain(){return !!cloud&&tvTeamId>=0&&captains[tvTeamId]===cloud.uid;}
+function roomBroadcast(msg){
+ if(!['ANNOUNCE','HIDE_ANNOUNCE','SHOW_ROULETTE','SAFE','BURST_RES','SHOW_BURST','WIN'].includes(msg.type))return;
+ roomEvent=msg.type==='HIDE_ANNOUNCE'?null:{...msg,id:crypto.randomUUID()};cloudScheduleSave();
+}
+function publicState(){const signature=[S.epoch,S.round,S.phase,S.appliedRound,S.gameEnded].join(':');if(signature!==windowSignature){windowSignature=signature;roomWindow=crypto.randomUUID();}return {
+ roomName,started:roomStarted,round:S.round,maxRounds:MAX_ROUNDS,phase:S.phase,
+ teams:S.teams.map(t=>({id:t.id,name:t.name,assets:t.assets,tokens:t.tokens,choice:t.choice||''})),
+ regs:S.regs,bubbleActive:bubbleActive(),applied:S.appliedRound===S.round,gameEnded:!!S.gameEnded,
+ window:roomWindow,epoch:S.epoch,news:roomEvent,timer:S.timer
+};}
+function snapshotPrivate(){return JSON.parse(JSON.stringify({S,MAX_ROUNDS,setupConfig,cbBailoutUsed,roomStarted,roomEvent,roomWindow,windowSignature,savedAt:Date.now()}));}
+function cloudScheduleSave(){if(!cloudReady||teamMode)return;cloudDirty=true;clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudFlush,35);}
+async function cloudFlush(){if(cloudSaving||!cloudDirty||!cloudReady)return false;cloudSaving=true;cloudDirty=false;let ok=false;try{
+ const state=publicState();await cloud.publish(cloudRoom,state,snapshotPrivate());ok=true;cloudStatus(`● ${roomName} ｜ ${memberName}（先生）｜ ${cloudConnected?'保存済み':'再接続待ち'}`);
+ }catch(error){cloudDirty=true;cloudFailure(error);}finally{cloudSaving=false;if(cloudDirty&&cloudConnected){clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudFlush,2500);}}return ok;}
+function processSubmissions(values){if(!cloudReady||teamMode||!values)return;const state=publicState();let changed=false;for(const [id,sub]of Object.entries(values)){
+ const i=Number(id),t=S.teams[i];if(!t||sub.teamId!==i||captains[i]!==sub.uid||members[sub.uid]?.teamId!==i||sub.round!==S.round||sub.window!==state.window||!roomStarted||S.gameEnded||state.applied||S.phase>1||!INVESTMENTS.some(x=>x.key===sub.choice)||(sub.choice==='lever'&&S.regs.banLever))continue;
+ S.receipts||={};if(S.receipts[id]===sub.submissionId)continue;S.receipts[id]=sub.submissionId;t.choice=sub.choice;changed=true;addLog(`📱 ${escapeHTML(t.name)}：${escapeHTML(members[sub.uid]?.name||'送信係')}から受信`,'good');
+ }if(changed)renderAll();}
+function updateRoster(){
+ if(!cloudReady)return;
+ if(!teamMode){document.getElementById('admin-room-name').textContent=roomName;document.getElementById('admin-member-count').textContent=`参加者 ${Object.keys(members).filter(uid=>uid!==cloud.uid).length}人 ／ ${S.teams.length}チーム`;
+ const box=document.getElementById('admin-members');box.replaceChildren();for(const[uid,m]of Object.entries(members)){if(uid===cloud.uid)continue;const chip=document.createElement('div');chip.className='member-chip';chip.textContent=`${m.name} ｜ ${S.teams[m.teamId]?.name||'チーム未選択'}${captains[m.teamId]===uid?' ★送信係':''}`;if(S.teams[m.teamId]&&captains[m.teamId]!==uid){const b=document.createElement('button');b.className='btn btn-outline';b.textContent='送信係にする';b.onclick=()=>cloud.setCaptain(cloudRoom,m.teamId,uid).catch(cloudFailure);chip.appendChild(b);}box.appendChild(chip);}
+ }else{
+  const own=members[cloud.uid];tvTeamId=own?.teamId??-1;
+  document.getElementById('member-label').textContent=`${roomName} ｜ ${memberName}`;
+  document.getElementById('captain-notice').textContent=isCaptain()?'あなたがチームの送信係です。相談してから投資先を確定してください。':`${members[captains[tvTeamId]]?.name||'未選定'} さんが送信係です。投資先を相談してください。`;
+  if(tvTeamId>=0&&!captains[tvTeamId]){const take=document.createElement('button');take.className='btn btn-gold';take.textContent='送信係を引き受ける';take.onclick=()=>cloud.claimCaptain(cloudRoom,tvTeamId).catch(cloudFailure);document.getElementById('captain-notice').append(' ',take);}
+  if(tvState){updateConfirmBtn(tvSelectedChoice||tvState.teams?.[tvTeamId]?.choice);if(!isCaptain()){const btn=document.getElementById('tv-confirm-btn');btn.disabled=true;btn.textContent='チームの送信係が回答します';}}
+  if(!document.getElementById('team-picker').hidden)renderTeamPicker();
+ }
+}
+function renderTeamPicker(){const box=document.getElementById('picker-teams');box.replaceChildren();document.getElementById('picker-title').textContent=`${roomName}：チームを選ぶ`;
+ if(!tvState?.teams){document.getElementById('picker-message').textContent='先生がチームを準備しています…';return;}
+ document.getElementById('picker-message').textContent='';for(const t of tvState.teams){const b=document.createElement('button');b.className='btn btn-outline';b.textContent=t.name;const small=document.createElement('small');const names=Object.values(members).filter(m=>m.teamId===t.id).map(m=>m.name);small.textContent=names.length?`${names.length}人：${names.join('、')}`:'まだ誰もいません';b.appendChild(small);b.onclick=()=>selectRoomTeam(t.id);box.appendChild(b);}}
+function showTeamPicker(){document.getElementById('team-picker').hidden=false;renderTeamPicker();}
+async function selectRoomTeam(id){try{if(!cloudConnected)throw Error('接続が戻ってから選んでください。');const old=members[cloud.uid]?.teamId??-1;if(old!==id&&old>=0&&captains[old]===cloud.uid)await cloud.setCaptain(cloudRoom,old,null);
+ await cloud.chooseTeam(cloudRoom,id);await cloud.claimCaptain(cloudRoom,id);tvTeamId=id;tvSelectedChoice=null;document.getElementById('team-picker').hidden=true;document.getElementById('team-view').style.display='block';if(tvState)renderStudentState(tvState);
+ }catch(error){document.getElementById('picker-message').textContent=cloudFailure(error);}}
+function renderStudentState(state){tvState=state;const own=members[cloud.uid];tvTeamId=own?.teamId??tvTeamId;if(tvTeamId<0||!state.teams?.[tvTeamId]){showTeamPicker();return;}
+ if(!state.started){document.getElementById('tv-team-name').textContent=state.teams[tvTeamId].name;document.getElementById('tv-invest-area').style.display='none';document.getElementById('tv-phase-notice').style.display='block';document.getElementById('tv-phase-text').textContent='先生が開始するまでお待ちください。';}
+ else renderTeamView(state);
+ updateRoster();const news=document.getElementById('room-news');news.replaceChildren();news.hidden=!state.news;
+ if(state.news){const h=document.createElement('h3'),p=document.createElement('p');const m=state.news;h.textContent=m.title||({SAFE:'✅ 崩壊回避！',BURST_RES:'💥 バブル崩壊！',SHOW_BURST:'💥 崩壊後の結果',SHOW_ROULETTE:'🎲 崩壊抽選中…',WIN:'🏆 ゲーム終了'}[m.type]||'お知らせ');p.textContent=m.body||m.sub||m.effect||'最新の資産を確認してください。';news.append(h,p);}
+ const board=document.getElementById('room-results');board.hidden=!state.gameEnded;board.replaceChildren();if(state.gameEnded){const h=document.createElement('h3');h.textContent='最終ランキング';board.append(h);[...state.teams].sort((a,b)=>b.assets-a.assets).forEach((t,i)=>{const row=document.createElement('div');row.className='room-rank';row.textContent=`${i+1}位　${t.name}　${t.assets}P`;board.append(row);});}
+ cloudStatus(`● ${roomName} ｜ ${memberName} ｜ ${cloudConnected?'接続中':'再接続待ち'}`,!cloudConnected);
+}
+async function teamConfirm(){const choice=tvSelectedChoice;if(!choice||!tvState||tvSending||!cloudConnected||!isCaptain()||!tvState.started||tvState.applied||tvState.gameEnded||tvState.phase>1)return;
+ const btn=document.getElementById('tv-confirm-btn'),sentWindow=tvState.window;tvSending=true;btn.disabled=true;btn.textContent='送信中…';try{
+ await cloud.submit(cloudRoom,tvTeamId,{uid:cloud.uid,teamId:tvTeamId,choice,round:tvState.round,window:sentWindow,submissionId:crypto.randomUUID(),sentAt:cloud.timestamp()});
+ btn.className='team-confirm-btn sent';btn.textContent=tvState.window===sentWindow?'✅ 送信完了':'受付が切り替わりました。現在の画面を確認してください。';tvSelectedChoice=null;
+ }catch(error){cloudFailure(error);btn.textContent='送信できませんでした。もう一度選んでください。';}finally{tvSending=false;btn.disabled=!cloudConnected||!isCaptain();}}
+async function teacherStart(){teamMode=false;adminLease=await cloud.acquireLease(cloudRoom);if(!adminLease)throw Error('別の管理タブが開いています。閉じてから入り直してください。');
+ const saved=await cloud.readPrivate(cloudRoom);if(saved?.S){S=saved.S;MAX_ROUNDS=saved.MAX_ROUNDS;setupConfig=saved.setupConfig;cbBailoutUsed=!!saved.cbBailoutUsed;roomWindow=saved.roomWindow||'';windowSignature=saved.windowSignature||'';roomStarted=!!saved.roomStarted;roomEvent=saved.roomEvent||null;S.timerRunning=false;}else initState();
+ cloudReady=true;document.getElementById('admin-view').style.display='block';document.getElementById('setup-modal').style.display=saved&&roomStarted?'none':'flex';selectTeamCount(setupConfig.teamCount);selectRounds(setupConfig.rounds);document.querySelectorAll('.team-name-input').forEach((el,i)=>el.value=setupConfig.teamNames[i]||'');renderAll();
+ if(!await cloudFlush())throw Error('ルームを保存できませんでした。ルーム版のデータベースルールを確認してください。');
+ stops.push(cloud.watchSubmissions(cloudRoom,processSubmissions,cloudFailure));let last='';saveTicker=setInterval(()=>{const s=JSON.stringify({S,setupConfig,cbBailoutUsed,roomEvent,roomStarted});if(s!==last){last=s;cloudScheduleSave();}},250);if(S.gameEnded)showWin(S.marketCollapseCount>=2);
+}
+async function enterRoom(create){if(entering)return;entering=true;document.getElementById('join-room-btn').disabled=true;document.getElementById('create-room-btn').disabled=true;
+ try{if(!cloud||!cloudConnected)throw Error('Firebaseへの接続を待ってからお試しください。');roomName=document.getElementById('lobby-room').value.trim().normalize('NFKC');memberName=document.getElementById('lobby-name').value.trim();if(!roomName||roomName.length>30||!memberName||memberName.length>20)throw Error('ルーム名（30文字以内）と名前（20文字以内）を入力してください。');
+ cloudRoom=await roomID(roomName);let meta=create?await cloud.createRoom(cloudRoom,roomName,memberName):await cloud.getMeta(cloudRoom);if(!meta)throw Error('ルームが見つかりません。先生のルーム名を確認してください。');roomName=meta.name;
+ await cloud.join(cloudRoom,memberName);members[cloud.uid]={name:memberName,teamId:-1};
+ if(meta.owner===cloud.uid)await teacherStart();else{teamMode=true;cloudReady=true;document.getElementById('team-view').style.display='block';document.getElementById('setup-modal').style.display='none';stops.push(cloud.watchPublic(cloudRoom,state=>{if(state)renderStudentState(state);},cloudFailure));}
+ stops.push(cloud.watchMembers(cloudRoom,value=>{members=value||{};updateRoster();if(teamMode&&tvState){if(members[cloud.uid]?.teamId>=0&&tvState.teams?.[members[cloud.uid].teamId]){document.getElementById('team-picker').hidden=true;renderStudentState(tvState);}else showTeamPicker();}if(!teamMode)cloud.readSubmissions(cloudRoom).then(processSubmissions).catch(cloudFailure);},cloudFailure));
+ stops.push(cloud.watchCaptains(cloudRoom,value=>{captains=value||{};updateRoster();if(!teamMode)cloud.readSubmissions(cloudRoom).then(processSubmissions).catch(cloudFailure);},cloudFailure));
+ try{localStorage.setItem(ROOM_SESSION,JSON.stringify({roomName,memberName}));}catch{}
+ document.getElementById('room-lobby').hidden=true;updateRoster();
+ }catch(error){cloudFailure(error);if(adminLease&&!teamMode){cloud.releaseLease(cloudRoom).catch(console.error);adminLease=null;}if(cloudReady){cloudReady=false;stops.forEach(stop=>stop?.());stops=[];clearInterval(saveTicker);document.getElementById('admin-view').style.display='none';document.getElementById('team-view').style.display='none';document.getElementById('setup-modal').style.display='none';}document.getElementById('room-lobby').hidden=false;}
+ finally{entering=false;document.getElementById('join-room-btn').disabled=!cloudConnected;document.getElementById('create-room-btn').disabled=!cloudConnected;}}
+async function leaveRoom(){try{stops.forEach(stop=>stop?.());stops=[];clearInterval(saveTicker);clearTimeout(cloudTimer);cloudReady=false;if(cloud&&cloudRoom){if(!teamMode)await cloud.releaseLease(cloudRoom);await cloud.leave(cloudRoom,members[cloud.uid]?.teamId??-1);}localStorage.removeItem(ROOM_SESSION);location.reload();}catch(error){cloudFailure(error);location.reload();}}
+function resumeRoom(){enterRoom(false);}
+async function initializeLobby(){try{
+ // Clear old deep links: all users share exactly the same entry page.
+ if(location.search||location.hash)history.replaceState(null,'',location.pathname);
+ document.getElementById('setup-modal').style.display='none';
+ try{const saved=JSON.parse(localStorage.getItem(ROOM_SESSION)||'null');if(saved){document.getElementById('lobby-room').value=saved.roomName;document.getElementById('lobby-name').value=saved.memberName;document.getElementById('resume-room-btn').hidden=false;}}catch{}
+ if(location.protocol==='file:')throw Error('このindex.htmlをGitHub Pagesにアップロードし、公開URLから開いてください。');
+ cloud=await BubbleFirebase.connect(window.BUBBLE_FIREBASE_CONFIG);
+ cloud.watchConnection(async connected=>{cloudConnected=connected;document.body.classList.toggle('cloud-offline',!connected);document.getElementById('join-room-btn').disabled=!connected;document.getElementById('create-room-btn').disabled=!connected;cloudStatus(connected?'● 接続できました。ルーム名と名前を入力してください。':'接続が切れています。再接続を待っています。',!connected);if(!cloudReady)document.getElementById('lobby-message').textContent=connected?'参加するルーム名と、あなたの名前を入力してください。':'再接続を待っています…';
+ if(connected&&cloudReady&&!teamMode){try{adminLease=await cloud.acquireLease(cloudRoom,adminLease);if(!adminLease)throw Error('別の管理タブが操作中です。入り直してください。');cloudScheduleSave();}catch(error){cloudReady=false;cloudFailure(error);document.getElementById('room-lobby').hidden=false;}}
+ if(teamMode&&tvState)renderStudentState(tvState);
+ });
+ }catch(error){cloudFailure(error);}}
+initializeLobby();
+</script>
+</body>
+</html>
